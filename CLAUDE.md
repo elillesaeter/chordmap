@@ -2,7 +2,8 @@
 
 Interactive guitar theory and practice app: keys and modes, a chord map, voicings, scale positions and neck training. The long-term goal is a learning tool with courses (see `src/courses/README.md`). It is a static PWA built with React + TypeScript + Vite. There is no backend.
 
-- **Live:** https://freechordmap.pages.dev/. Cloudflare Pages deploys automatically on every push to `main`, with build command `npm run build` and output dir `dist`. Node version comes from `.node-version`.
+- **Live:** https://freechordmap.elias-lillesater.workers.dev/, a Cloudflare Worker with static assets only (`wrangler.jsonc`, no Worker code). Deploy with `npm run deploy` (build + `wrangler deploy`). There is no automatic deploy on push unless Workers Builds is connected to the repo in the dashboard.
+- **Retired:** the Cloudflare Pages project (freechordmap.pages.dev) is replaced by the Worker.
 - **Old host:** https://elillesaeter.github.io/chordmap/ (GitHub Pages) still serves the pre-React app and can be turned off in repo Settings → Pages.
 - **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with i18n in place so other languages (Norwegian first) can be added later.
 
@@ -13,6 +14,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 | `npm run dev` | Dev server |
 | `npm run build` | Typecheck + build to `dist/` (also generates `sw.js`) |
 | `npm run preview` | Serve `dist/` (use this to test the service worker and offline) |
+| `npm run deploy` | Build and publish to Cloudflare with wrangler |
 | `npm test` | Vitest: theory tests (takes ~45 s, they sweep every tuning, mode and key) |
 
 ## Structure
@@ -44,7 +46,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 - Commit as Elias. Messages have a summary line plus bullets.
 
 ## Open threads
-- Elias may later buy a cheap side-project domain (e.g. `chordmap.<something>.dev`) and add it as a custom domain on the Pages project. The `pages.dev` name `chordmap` was taken, which is why it is `freechordmap`.
+- Elias may later buy a cheap side-project domain (e.g. `chordmap.<something>.dev`) and add it as a custom domain on the `freechordmap` Worker (Settings → Domains & Routes).
 - Next steps toward courses: lesson data format, exercises (move the Notes quiz to `src/exercises/`), mic pitch detection, drone/backing loop, spaced repetition for note names, progress in IndexedDB.
 - Older ideas, not started: a mode overlay on the map, saving progressions, a drum loop, and showing the key signature on the staff for the selected chord's notes.
 - Known quirk, same as the original app: a few single pentatonic boxes reach fret 18 in every octave, so their shaded region runs past the last drawn fret.
