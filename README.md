@@ -23,7 +23,8 @@ Firefox-based browsers (Firefox, Zen) on macOS and Linux can't install PWAs; the
 ## Run locally
 
 ```
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000. The page is fetched network-first, so deploys show up on the next load. Bump `CACHE` in `sw.js` when icons, fonts or the manifest change.
+`npm run build` builds the static site to `dist/`, and `npm test` runs the theory tests.

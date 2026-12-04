@@ -1,70 +1,50 @@
 # Chord Map
 
-Interactive guitar theory and practice app: keys and modes, a chord map, voicings, scale positions and neck training. It is a static PWA with no build step and no dependencies.
+Interactive guitar theory and practice app: keys and modes, a chord map, voicings, scale positions and neck training. The long-term goal is a learning tool with courses (see `src/courses/README.md`). It is a static PWA built with React + TypeScript + Vite. There is no backend.
 
-- **Live:** https://freechordmap.pages.dev/. Cloudflare Pages deploys automatically on every push to `main`. There is no build command, and the output dir is `/`.
-- **Old host:** https://elillesaeter.github.io/chordmap/ (GitHub Pages) is still on and can be turned off in repo Settings → Pages.
-- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian, but **all UI text is English**, so it matches the terms used in YouTube lessons.
+- **Live:** https://freechordmap.pages.dev/. Cloudflare Pages deploys automatically on every push to `main`, with build command `npm run build` and output dir `dist`. Node version comes from `.node-version`.
+- **Old host:** https://elillesaeter.github.io/chordmap/ (GitHub Pages) still serves the pre-React app and can be turned off in repo Settings → Pages.
+- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with i18n in place so other languages (Norwegian first) can be added later.
 
-## Files
+## Commands
 
-| File | What it is |
+| Command | What it does |
 |---|---|
-| `index.html` | The whole app: HTML, CSS and vanilla JS in one file (~950 lines) |
-| `sw.js` | Service worker. Navigations are **network-first** (deploys show up on the next load). Other assets are cache + background refresh. Precache uses `cache: 'reload'`. |
-| `_headers` | Cloudflare Pages: `no-cache` on `/`, `index.html` and `sw.js` |
-| `manifest.webmanifest`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` | PWA install |
+| `npm run dev` | Dev server |
+| `npm run build` | Typecheck + build to `dist/` (also generates `sw.js`) |
+| `npm run preview` | Serve `dist/` (use this to test the service worker and offline) |
+| `npm test` | Vitest: theory tests (takes ~45 s, they sweep every tuning, mode and key) |
 
-### Bump on every shipped change
-- `CACHE` in `sw.js` (`chordmap-vN`)
-- `APP_VERSION` in `index.html` (`'vN · YYYY-MM-DD'`), which is shown under the title so the user can see which version is loaded
+## Structure
 
-These two stay in step. They are currently at **v10**.
+| Path | What it is |
+|---|---|
+| `src/theory/` | Pure TS music theory, no React and no UI text. Notes and spelling, chords, modes (`genMode()` rotates the major scale), keys (`buildKey()` spells the scale and builds the map chords), tunings (`mapShape()` puts six-string shapes on any tuning), voicings and CAGED, neck positions (`box()`, `placeBoxes()`). Comments explain the theory. Tests: `theory.test.ts`. |
+| `src/i18n/` | `en.ts` holds every UI string, with templates as typed functions. `useT()` reads the active language. A new language is a file typed `Messages` plus a `<I18n.Provider>`. |
+| `src/components/` | `Fretboard` (driven by props: notes with roles, label mode name/degree/interval/hidden, regions, rings, onNoteClick), `ChordDiagram`, `Seg` |
+| `src/pages/Explorer.tsx` | The current app: one state object (`useState`), the derived key and tuning, actions, and the layout |
+| `src/pages/explorer/` | One file per panel. `neckViews.ts` holds the four neck tabs (Scales, CAGED, Triads, Notes) as pure functions that return notes, regions and rings for `<Fretboard>`. |
+| `src/audio/` | Karplus-Strong guitar through an amp chain, plus the metronome click. Microphone pitch detection will go here. |
+| `src/exercises/`, `src/courses/` | Not started. Courses will be data (see their READMEs). |
+| `src/styles.css` | All CSS: tokens on `:root`, light and dark, and the layout (sticky sidebar ≥1200px; below that panels are ordered with CSS `order`) |
+| `public/` | Manifest, icons and `_headers` (`no-cache` on `/`, `index.html` and `sw.js`) |
 
-## index.html layout
-
-CSS uses tokens on `:root` with light and dark themes. Fonts come from Google Fonts: Bricolage Grotesque (display), IBM Plex Sans/Mono, and Noto Music (subset to 𝄞 ♯ ♭) for the staff.
-
-**Layout:**
-- Desktop (≥1200px): a sticky sidebar `.side` (brand, key panel, progression) and a work area `.work` (map + chord card in `.duo`, voicings, neck).
-- Below 1200px: both wrappers are `display:contents`, and panels are ordered with CSS `order`.
-- The scale strip is a vertical list on desktop and phone (≤640px), and horizontal in between.
-
-JS sections, in file order:
-- **Data:**
-  - `MODES` holds `maj` and `min`, which are hand-written. `lyd`, `mix`, `dor`, `phr` and `loc` are made by `genMode()` from `MODE_INFO` (signature chords, moves, progressions, signature note index `char`).
-  - `TEMPL` and `OPEN` are six-string chord shapes, and `CAGED` holds the five open forms.
-  - `TUNINGS` covers 6/7/8/9-string and drop tunings, applied with `applyTuning()`. It sets the globals `TUN`, `SNAME`, `EOFF` (= strings − 6) and `TSETS`.
-  - `SIG_KEY.maj`, `sigKeyName(mode, n)` and `keySig()` handle key signatures. Enharmonic spelling is kept in `state.alias`.
-- **state:** one object holding root, mode, selected chord, voicing, neck tab and options, positions (array, multi-select), tuning, quiz, progression and playback.
-- **build():** builds `C` (chords keyed by roman numeral: diatonic outer ring plus secondary dominants `V7/x` in the inner ring) and `scaleNames` (spelled from the tonic letter).
-- **Render functions:** `renderKey`, `renderGraph`, `renderCard`, `renderVoicings`, `renderNeck`, `renderProg`, `renderRoots`, and `renderAll`. They rebuild innerHTML, and events use delegated listeners at the bottom.
-- **Neck:** `drawNeck(cells, regions, rings)` is shared by four modes: `neckScales`, `neckCaged`, `neckTriads` and `neckNotes` (explore + quiz). Each mode returns `{ctrl, cm, regions, rings?, note, quiz?}`.
-  - Scale boxes come from `box()`, which deals scale pitches in order, n per string, so it works for any tuning.
-  - `placeBoxes()` picks octaves so that selected positions sit together.
-- **Six-string shapes on other tunings:** `mapShape()` puts them on the top six strings at the same pitches, so on Drop D the low string gets +2 frets. Extra low strings get `withLowString()` (root/5th added to the E-shape), `powerAt()` (power chords on any string) and ringed chord tones in CAGED.
-- **Sound:** Karplus-Strong plucked string through an amp chain (WebAudio). `playMidis()` damps the previous notes.
+## Versions and the service worker
+- The version shown under the title is `v<major of package.json> · <build date>`. Bump the major version in `package.json` for each shipped change.
+- `vite-plugin-pwa` (autoUpdate) generates `sw.js` with Workbox and precaches the build. A new deploy installs, takes over and reloads the page. Google Fonts are cached at runtime. `main.tsx` deletes the old `chordmap-vN` caches from the pre-React worker.
 
 ## How to test
-
-Tests use headless Chromium through Playwright (`NODE_PATH=$(npm root -g)`), with `file:///…/index.html`. Service worker registration fails on `file://`, which is expected. To test the service worker, serve over `python3 -m http.server`.
-
-What has been checked programmatically:
-- every voicing, CAGED shape and triad contains only chord tones, for all tunings, modes and keys
-- every mode has 7 distinct letters, and the key signature is between −7 and +7
-- every progression and move id exists
-- multi-select positions are placed for every combination
-- the phone layout (390px wide) has no horizontal scroll
-
-Add the same kind of check when you add logic.
+- `npm test` for theory. Every new piece of theory logic gets a check of the same kind: voicings contain only chord tones, every mode has 7 letters, signatures stay within ±7, progression and move ids exist, positions get placed.
+- For UI, run Playwright (a dev dependency) against `npm run preview` at 1400px and 390px wide. The phone layout must not scroll horizontally.
 
 ## Conventions
-- Keep it one file with vanilla JS, no framework and no build. Elias prefers simple code and small, focused changes.
+- Simple code and small, focused changes. No new dependencies without a clear reason.
+- Theory stays pure and free of UI text. Text goes in `i18n/en.ts`.
 - Keep the UI tidy. New features go behind an existing control or a small select, not in new panels.
 - Commit as Elias. Messages have a summary line plus bullets.
 
 ## Open threads
 - Elias may later buy a cheap side-project domain (e.g. `chordmap.<something>.dev`) and add it as a custom domain on the Pages project. The `pages.dev` name `chordmap` was taken, which is why it is `freechordmap`.
-- If he reports that the app looks old: the old (pre-v7) service worker could serve a stale copy. Fix it with *Clear site data* or a reinstall on iPhone. v7 and later fix this for good.
-- The name "Chord Map" may be outgrown now that the app does more. He said it is fine for now.
-- Possible next ideas, not started: a mode overlay on the map, saving progressions, a drum loop, and showing the key signature on the staff for the selected chord's notes.
+- Next steps toward courses: lesson data format, exercises (move the Notes quiz to `src/exercises/`), mic pitch detection, drone/backing loop, spaced repetition for note names, progress in IndexedDB.
+- Older ideas, not started: a mode overlay on the map, saving progressions, a drum loop, and showing the key signature on the staff for the selected chord's notes.
+- Known quirk, same as the original app: a few single pentatonic boxes reach fret 18 in every octave, so their shaded region runs past the last drawn fret.
