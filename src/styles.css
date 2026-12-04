@@ -31,7 +31,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,38px);line-height:1;margin:0;letter-spacing:-.02em}
 h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;margin:0;letter-spacing:-.02em}
 .ver{margin:0;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:10px}
-#lang{font:inherit;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:1px 4px;cursor:pointer}
+.langsel{font:inherit;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:1px 4px;cursor:pointer}
 .lede{margin:0;color:var(--muted);font-size:14px;max-width:60ch}
 .label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
@@ -182,6 +182,7 @@ button:focus-visible,.vd:focus-visible,.node:focus-visible{outline:2px solid var
 .notechips .chip{padding:5px 8px;min-width:40px;font-size:13px}
 .fscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 svg.neck{display:block;width:100%;min-width:760px;height:auto}
+.widget svg.neck{min-width:560px}
 .fwood{fill:color-mix(in srgb,var(--dom) 7%,var(--surface))}
 .fwire{stroke:var(--line);stroke-width:2}
 .fnut{stroke:var(--fg);stroke-width:5}
@@ -243,3 +244,48 @@ svg.neck{display:block;width:100%;min-width:760px;height:auto}
 .pre{background:transparent;border:1px dashed var(--line);border-radius:9px;padding:6px 10px;font-size:13px;text-align:left}
 .pre span{display:block;font-family:var(--mono);font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Landing */
+.landing{max-width:900px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top,0px)) 16px 40px;display:flex;flex-direction:column;gap:28px}
+.landing h1{font-size:clamp(40px,8vw,64px)}
+.landing .lede{font-size:18px}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.door{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;padding:22px;transition:border-color .15s}
+.door:hover,.door:focus-visible{border-color:var(--fg)}
+.door p{margin:0;color:var(--muted)}
+h1 .home{color:inherit;text-decoration:none}
+
+/* Learn: a book with contents on the left */
+.book{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 24px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.toc a{color:var(--fg);text-decoration:none;border-radius:8px;padding:4px 8px;display:block;font-size:14px}
+.toc a:hover{background:var(--tint)}
+.toc a[aria-current="page"]{background:var(--fg);color:var(--bg)}
+.toc a span{font-family:var(--mono);font-size:12px;opacity:.7;margin-right:4px}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc ol ol{padding-left:14px;margin:2px 0 8px}
+.toc .label{margin:14px 8px 4px}
+.tochome{font-family:var(--display);font-weight:800;font-size:22px!important}
+.toc .langsel{margin:auto 8px 0;align-self:flex-start;font-size:12px}
+.page{padding:calc(32px + env(safe-area-inset-top,0px)) 32px 48px;max-width:860px;width:100%;margin:0 auto}
+.menubtn{display:none}
+.prose{line-height:1.65;font-size:16px}
+.prose h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 16px}
+.prose h2{font-size:22px;margin:32px 0 8px}
+.prose p,.prose ul,.prose ol{max-width:68ch}
+.prose code{font-family:var(--mono);font-size:.9em;background:var(--tint);padding:1px 5px;border-radius:5px}
+.prose a{color:inherit}
+.prose blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--dom);background:var(--tint);border-radius:0 10px 10px 0}
+.prose blockquote p{margin:0}
+.widget{margin:16px 0;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.widget .fscroll{margin:0}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;flex-wrap:wrap}
+.pager .btn{text-decoration:none;color:inherit}
+.pager .btn.primary{color:var(--bg)}
+@media (max-width:900px){
+  .book{grid-template-columns:minmax(0,1fr)}
+  .toc{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);z-index:10;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  .toc.open{transform:none}
+  .menubtn{display:inline-block;margin-bottom:16px}
+  .page{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}
+}

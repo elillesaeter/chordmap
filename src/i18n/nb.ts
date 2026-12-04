@@ -26,6 +26,22 @@ export const nb: Messages = {
     lede: 'Velg en toneart og trykk på en akkord. Se hvor den vil gå, hvordan du spiller den, og hvor den ligger på halsen.',
   },
 
+  landing: {
+    tagline: 'Gitarteori du kan se, høre og spille.',
+    explorerTitle: 'Explorer',
+    explorerText: 'Velg en hvilken som helst toneart og modus. Se akkordene på et kart, hvordan du spiller dem, og hvor skalaene ligger på halsen.',
+    learnTitle: 'Lær',
+    learnText: 'Kurs steg for steg, fra tonene på gripebrettet til å følge akkordene. Hver leksjon: se det, test deg selv, spill det.',
+  },
+  learn: {
+    contents: 'Innhold',
+    menu: 'Meny',
+    home: 'Hjem',
+    previous: 'Forrige',
+    next: 'Neste',
+    notFound: 'Denne siden finnes ikke.',
+  },
+
   /* ---------- Toneart ---------- */
   key: {
     label: 'Toneart',

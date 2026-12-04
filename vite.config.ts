@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
 
 export default defineConfig({
-  base: './',
+  base: '/',
   define: {
     __APP_VERSION__: JSON.stringify(`v${pkg.version.split('.')[0]} · ${new Date().toISOString().slice(0, 10)}`),
   },

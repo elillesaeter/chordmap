@@ -1,6 +1,6 @@
 # Chord Map
 
-Interactive guitar theory and practice app: keys and modes, a chord map, voicings, scale positions and neck training. The long-term goal is a learning tool with courses (see `src/courses/README.md`). It is a static PWA built with React + TypeScript + Vite. There is no backend.
+Interactive guitar theory and practice app: keys and modes, a chord map, voicings, scale positions and neck training. The long-term goal is a learning tool with courses (`/learn`). It is a static PWA built with React + TypeScript + Vite. There is no backend.
 
 - **Live:** https://freechordmap.elias-lillesater.workers.dev/, a Cloudflare Worker with static assets only (`wrangler.jsonc`, no Worker code). Deploy with `npm run deploy` (build + `wrangler deploy`). There is no automatic deploy on push unless Workers Builds is connected to the repo in the dashboard.
 - **Retired:** the Cloudflare Pages project (freechordmap.pages.dev) is replaced by the Worker.
@@ -24,10 +24,14 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 | `src/theory/` | Pure TS music theory, no React and no UI text. Notes and spelling, chords, modes (`genMode()` rotates the major scale), keys (`buildKey()` spells the scale and builds the map chords), tunings (`mapShape()` puts six-string shapes on any tuning), voicings and CAGED, neck positions (`box()`, `placeBoxes()`). Comments explain the theory. Tests: `theory.test.ts`. |
 | `src/i18n/` | `en.ts` and `nb.ts` hold every UI string, with templates as typed functions. `useT()` reads the active language. The choice is saved in localStorage (`chordmap.lang`). A new language is a file typed `Messages` added to `LANGUAGES`. `i18n.test.ts` checks that every language has the same entries. In Norwegian, "parallelltoneart" means the English relative key, and "varianttoneart" the English parallel key. Note names stay international (B, not H). |
 | `src/components/` | `Fretboard` (driven by props: notes with roles, label mode name/degree/interval/hidden, regions, rings, onNoteClick), `ChordDiagram`, `Seg` |
+| `src/router.tsx`, `src/App.tsx` | A tiny History API router (`usePath`, `navigate`, `<Link>`). Routes: `/` landing, `/explorer`, `/learn/<course>/<lesson>`. Vite `base` is `/` so deep links load their assets; the service worker falls back to `index.html` for navigations, so deep links work offline too. |
+| `src/pages/Landing.tsx` | Landing page with the two doors, Explorer and Learn |
+| `src/pages/Learn.tsx` | Courses as a book (like the Rust book): contents on the left (a menu button below 900px), the page, previous/next. Lessons use the tuning saved by the Explorer. |
+| `src/courses/` | Course content as Markdown: `<lang>/<NN-course>/index.md` (chapter intro) and `<NN-lesson>.md`. Number prefixes give the order and are dropped from URLs; the first `# ` line is the title; other languages fall back to English. Fenced blocks ` ```fretboard ` and ` ```quiz ` with a JSON body become interactive (`blocks.ts` documents and validates the fields; strings are named E A D G B e so lessons work on any tuning). `Doc.tsx` renders with `marked`. `content.test.ts` checks titles, blocks and internal links. Elias corrects the lesson drafts Claude writes. |
+| `src/exercises/` | Reusable exercises. `NoteQuiz` (name the highlighted note) is used by lessons; the Explorer's Notes quiz still has its own copy in `NeckPanel.tsx`. |
 | `src/pages/Explorer.tsx` | The current app: one state object (`useState`), the derived key and tuning, actions, and the layout |
 | `src/pages/explorer/` | One file per panel. `neckViews.ts` holds the four neck tabs (Scales, CAGED, Triads, Notes) as pure functions that return notes, regions and rings for `<Fretboard>`. |
 | `src/audio/` | Karplus-Strong guitar through an amp chain, plus the metronome click. Microphone pitch detection will go here. |
-| `src/exercises/`, `src/courses/` | Not started. Courses will be data (see their READMEs). |
 | `src/styles.css` | All CSS: tokens on `:root`, light and dark, and the layout (sticky sidebar ≥1200px; below that panels are ordered with CSS `order`) |
 | `public/` | Manifest, icons and `_headers` (`no-cache` on `/`, `index.html` and `sw.js`) |
 
@@ -47,6 +51,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 
 ## Open threads
 - Elias may later buy a cheap side-project domain (e.g. `chordmap.<something>.dev`) and add it as a custom domain on the `freechordmap` Worker (Settings → Domains & Routes).
-- Next steps toward courses: lesson data format, exercises (move the Notes quiz to `src/exercises/`), mic pitch detection, drone/backing loop, spaced repetition for note names, progress in IndexedDB.
+- Courses planned: 1 The fretboard (drafted), 2 Degrees and roots (pentatonic box 1, relative major/minor), 3 Tension and release (4 and b7 resolving to chord tones), 4 All five pentatonic boxes, 5 Following the chords, 6 Blue note and the full major/minor scale.
+- Next steps for Learn: a UX round (incl. how the Explorer fits the navigation), progress in IndexedDB, mic pitch detection for the "play" step, drone/backing loop, spaced repetition for note names, Norwegian lesson translations once the English drafts are corrected.
 - Older ideas, not started: a mode overlay on the map, saving progressions, a drum loop, and showing the key signature on the staff for the selected chord's notes.
 - Known quirk, same as the original app: a few single pentatonic boxes reach fret 18 in every octave, so their shaded region runs past the last drawn fret.

@@ -1,7 +1,9 @@
 /** The chord map explorer: key, map, chord card, voicings, neck and progression */
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { strum } from '../audio/guitar'
-import { LANGUAGES, useLang, type Lang } from '../i18n'
+import { LangSelect } from '../components/LangSelect'
+import { useT } from '../i18n'
+import { Link } from '../router'
 import { buildKey, keySig, sigKeyName, type Alias } from '../theory/keys'
 import { MODES, type ModeId } from '../theory/modes'
 import { getTuning } from '../theory/tunings'
@@ -29,7 +31,7 @@ function initialState(): State {
 const viewFor = (mode: ModeId, view: State['view']): State['view'] => (view === 'harm' && mode !== 'min' ? 'full' : view)
 
 export function Explorer() {
-  const { t, lang, setLang } = useLang()
+  const t = useT()
   const [s, setS] = useState(initialState)
   const up: Update = useCallback(p => setS(prev => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) })), [])
   const step = useRef(0)
@@ -59,12 +61,10 @@ export function Explorer() {
       <div className="app">
         <aside className="side">
           <header className="brand">
-            <h1>{t.brand.title}</h1>
+            <h1><Link to="/" className="home">{t.brand.title}</Link></h1>
             <p className="lede">{t.brand.lede}</p>
             <p className="ver"><span id="ver">{__APP_VERSION__}</span>
-              <select id="lang" aria-label={t.language} value={lang} onChange={e => setLang(e.target.value as Lang)}>
-                {(Object.keys(LANGUAGES) as Lang[]).map(l => <option key={l} value={l}>{LANGUAGES[l].langName}</option>)}
-              </select></p>
+              <LangSelect /></p>
           </header>
           <KeyPanel />
           <ProgressionPanel />

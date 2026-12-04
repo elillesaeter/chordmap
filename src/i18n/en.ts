@@ -24,6 +24,22 @@ export const en = {
     lede: 'Pick a key and tap a chord. See where it wants to go, how to play it, and how it lives on the neck.',
   },
 
+  landing: {
+    tagline: 'Guitar theory you can see, hear and play.',
+    explorerTitle: 'Explorer',
+    explorerText: 'Pick any key and mode. See its chords on a map, how to play them, and where the scales sit on the neck.',
+    learnTitle: 'Learn',
+    learnText: 'Step-by-step courses, from the notes on the fretboard to following the chords. Every lesson: see it, test yourself, play it.',
+  },
+  learn: {
+    contents: 'Contents',
+    menu: 'Menu',
+    home: 'Home',
+    previous: 'Previous',
+    next: 'Next',
+    notFound: 'This page does not exist.',
+  },
+
   /* ---------- Key ---------- */
   key: {
     label: 'Key',

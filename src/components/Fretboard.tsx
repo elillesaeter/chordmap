@@ -44,6 +44,8 @@ interface Props {
   regions?: Region[]
   rings?: Ring[]
   onNoteClick?: (string: number, fret: number) => void
+  /** Draw the neck up to this fret (default: all) */
+  lastFret?: number
 }
 
 const ROLE_CLASS: Record<NoteRole, (q?: MapQuality) => string> = {
@@ -53,21 +55,23 @@ const ROLE_CLASS: Record<NoteRole, (q?: MapQuality) => string> = {
 
 const LABEL_KEY = { name: 'name', degree: 'degree', interval: 'interval' } as const
 
-export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], onNoteClick }: Props) {
+export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], onNoteClick, lastFret = FRETS }: Props) {
   const t = useT()
-  const N = tuning.midi.length, L = N - 1, fw = 44, x0 = 40, top = 34, gap = 26, W = x0 + FRETS * fw + 12, H = top + L * gap + 30
+  const N = tuning.midi.length, L = N - 1, fw = 44, x0 = 40, top = 34, gap = 26, W = x0 + lastFret * fw + 12, H = top + L * gap + 30
   const fx = (f: number) => (f === 0 ? 20 : x0 + (f - 0.5) * fw), sy = (s: number) => top + (L - s) * gap
-  const frets = [...Array(FRETS)].map((_, i) => i + 1)
+  const frets = [...Array(lastFret)].map((_, i) => i + 1)
   return (
     <svg className="neck" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.neck.aria}
       onClick={e => {
         const d = (e.target as Element).closest('[data-s]') as SVGElement | null
         if (d && onNoteClick) onNoteClick(+d.dataset.s!, +d.dataset.f!)
       }}>
-      <rect className="fwood" x={x0} y={top - 8} width={FRETS * fw} height={L * gap + 16} rx={3} />
-      {[3, 5, 7, 9, 15, 17].map(f => <circle key={f} className="finlay" cx={x0 + (f - 0.5) * fw} cy={top + L / 2 * gap} r={5} />)}
-      <circle className="finlay" cx={x0 + 11.5 * fw} cy={top + (L / 2 - 1) * gap} r={5} />
-      <circle className="finlay" cx={x0 + 11.5 * fw} cy={top + (L / 2 + 1) * gap} r={5} />
+      <rect className="fwood" x={x0} y={top - 8} width={lastFret * fw} height={L * gap + 16} rx={3} />
+      {[3, 5, 7, 9, 15, 17].filter(f => f <= lastFret).map(f => <circle key={f} className="finlay" cx={x0 + (f - 0.5) * fw} cy={top + L / 2 * gap} r={5} />)}
+      {lastFret >= 12 && <>
+        <circle className="finlay" cx={x0 + 11.5 * fw} cy={top + (L / 2 - 1) * gap} r={5} />
+        <circle className="finlay" cx={x0 + 11.5 * fw} cy={top + (L / 2 + 1) * gap} r={5} />
+      </>}
       {regions.map((r, i) => {
         const a = r.lo === 0 ? x0 - 30 : x0 + (r.lo - 1) * fw + 3, b = x0 + r.hi * fw - 3, y0 = sy(r.s1) - 14, y1 = sy(r.s0) + 14
         return <Fragment key={'r' + i}>
