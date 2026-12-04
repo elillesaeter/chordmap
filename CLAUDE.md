@@ -5,7 +5,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 - **Live:** https://freechordmap.elias-lillesater.workers.dev/, a Cloudflare Worker with static assets only (`wrangler.jsonc`, no Worker code). Deploy with `npm run deploy` (build + `wrangler deploy`). There is no automatic deploy on push unless Workers Builds is connected to the repo in the dashboard.
 - **Retired:** the Cloudflare Pages project (freechordmap.pages.dev) is replaced by the Worker.
 - **Old host:** https://elillesaeter.github.io/chordmap/ (GitHub Pages) still serves the pre-React app and can be turned off in repo Settings → Pages.
-- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with i18n in place so other languages (Norwegian first) can be added later.
+- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with a language picker next to the version: English (default) and Norwegian.
 
 ## Commands
 
@@ -22,7 +22,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 | Path | What it is |
 |---|---|
 | `src/theory/` | Pure TS music theory, no React and no UI text. Notes and spelling, chords, modes (`genMode()` rotates the major scale), keys (`buildKey()` spells the scale and builds the map chords), tunings (`mapShape()` puts six-string shapes on any tuning), voicings and CAGED, neck positions (`box()`, `placeBoxes()`). Comments explain the theory. Tests: `theory.test.ts`. |
-| `src/i18n/` | `en.ts` holds every UI string, with templates as typed functions. `useT()` reads the active language. A new language is a file typed `Messages` plus a `<I18n.Provider>`. |
+| `src/i18n/` | `en.ts` and `nb.ts` hold every UI string, with templates as typed functions. `useT()` reads the active language. The choice is saved in localStorage (`chordmap.lang`). A new language is a file typed `Messages` added to `LANGUAGES`. `i18n.test.ts` checks that every language has the same entries. In Norwegian, "parallelltoneart" means the English relative key, and "varianttoneart" the English parallel key. Note names stay international (B, not H). |
 | `src/components/` | `Fretboard` (driven by props: notes with roles, label mode name/degree/interval/hidden, regions, rings, onNoteClick), `ChordDiagram`, `Seg` |
 | `src/pages/Explorer.tsx` | The current app: one state object (`useState`), the derived key and tuning, actions, and the layout |
 | `src/pages/explorer/` | One file per panel. `neckViews.ts` holds the four neck tabs (Scales, CAGED, Triads, Notes) as pure functions that return notes, regions and rings for `<Fretboard>`. |
@@ -41,7 +41,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 
 ## Conventions
 - Simple code and small, focused changes. No new dependencies without a clear reason.
-- Theory stays pure and free of UI text. Text goes in `i18n/en.ts`.
+- Theory stays pure and free of UI text. Text goes in `i18n/en.ts` and `i18n/nb.ts`.
 - Keep the UI tidy. New features go behind an existing control or a small select, not in new panels.
 - Commit as Elias. Messages have a summary line plus bullets.
 

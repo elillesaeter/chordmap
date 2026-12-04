@@ -16,6 +16,8 @@ const modeNames = ['Ionian', 'Dorian', 'Phrygian', 'Lydian', 'Mixolydian', 'Aeol
 
 export const en = {
   lang: 'en',
+  langName: 'English',
+  language: 'Language',
   list,
   brand: {
     title: 'Chord Map',
@@ -131,7 +133,7 @@ export const en = {
     powerTitle: (string: string) => `Root on ${string} string`,
     powerSub: (fret: number, oneFinger: boolean) => `Fret ${fret}${oneFinger ? ' · one finger' : ''}`,
     inversions: ['Root position', '1st inversion', '2nd inversion'],
-    triadStrings: (lower: boolean) => (lower ? 'D, G and B strings' : 'G, B and high e strings'),
+    triadStrings: (lower: boolean): string => (lower ? 'D, G and B strings' : 'G, B and high e strings'),
   },
 
   /* ---------- Neck ---------- */
