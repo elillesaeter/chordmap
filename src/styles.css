@@ -256,6 +256,7 @@ svg.neck.vertical{min-width:0;width:100%;max-width:380px;margin:0 auto}
   .neckcard .ctrls{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
   .nctrl{gap:8px;padding:8px}
   .nctrl .ctrl>span{display:none}
+  .nctrl .ctrl{min-width:0;max-width:100%}
   .neckcard .phead .h{display:none}
   .big{font-size:48px}
   .slot,.addslot{width:calc(50% - 5px)}
