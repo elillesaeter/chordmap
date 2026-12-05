@@ -1,5 +1,5 @@
 import { useT } from '../i18n'
-import { Link } from '../router'
+import { Link } from 'react-router'
 
 export function Landing() {
   const t = useT()

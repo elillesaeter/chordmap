@@ -19,7 +19,9 @@ export function NoteQuiz({ tuning, strings, frets, notes }: Props) {
     while (spots.length > 1 && last && p.s === last.s && p.f === last.f)
     return p
   }
-  const [target, setTarget] = useState<Spot>(() => pick(null))
+  // The first render is the same on the server and in the browser (pages are pre-rendered); the random pick comes after
+  const [target, setTarget] = useState<Spot>(spots[0])
+  useEffect(() => setTarget(pick(null)), []) // eslint-disable-line react-hooks/exhaustive-deps
   const [answer, setAnswer] = useState<number | null>(null)
   const [score, setScore] = useState({ right: 0, total: 0, streak: 0, best: 0 })
   const timer = useRef<number>(undefined)

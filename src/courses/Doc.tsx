@@ -1,12 +1,12 @@
 /** A lesson page: Markdown with interactive blocks rendered as components */
 import { marked, type Token } from 'marked'
 import { useMemo, type MouseEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { playMidis } from '../audio/guitar'
 import { Fretboard } from '../components/Fretboard'
 import { NoteQuiz } from '../exercises/NoteQuiz'
 import { namePc, plainName } from '../theory/notes'
 import type { Tuning } from '../theory/tunings'
-import { navigate } from '../router'
 import { BLOCK_TYPES, fretsOf, notesOf, parseBlock, stringsOf, type BlockSpec } from './blocks'
 
 type Part = { html: string } | { type: string; spec: BlockSpec }
@@ -38,7 +38,7 @@ function FretboardBlock({ tuning, spec }: { tuning: Tuning; spec: BlockSpec }) {
 }
 
 export function Doc({ md, tuning }: { md: string; tuning: Tuning }) {
-  const ps = useMemo(() => parts(md), [md])
+  const ps = useMemo(() => parts(md), [md]), navigate = useNavigate()
   // Links to other pages in the app navigate without a reload
   const click = (e: MouseEvent) => {
     const a = (e.target as Element).closest('a')

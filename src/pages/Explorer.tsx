@@ -1,5 +1,5 @@
 /** The chord map explorer: key, map, chord card, voicings, neck and progression */
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { strum } from '../audio/guitar'
 import { useT } from '../i18n'
 import { buildKey, keySig, sigKeyName, type Alias } from '../theory/keys'
@@ -14,9 +14,7 @@ import { ProgressionPanel } from './explorer/ProgressionPanel'
 import { VoicingsPanel } from './explorer/VoicingsPanel'
 
 function initialState(): State {
-  let saved = 'e6'
-  try { saved = localStorage.getItem('chordmap.tuning') || 'e6' } catch { /* private mode */ }
-  const tuning = getTuning(saved)
+  const tuning = getTuning('e6')
   return {
     root: 0, mode: 'maj', alias: null, sel: 'I', vcat: 'base', voicing: null,
     neck: 'scales', lab: 'name', view: 'pent', pos: [], shape: 'all', overlay: 'pent', tset: tuning.triadSets.length - 1, tuning: tuning.id,
@@ -33,6 +31,13 @@ export function Explorer() {
   const [s, setS] = useState(initialState)
   const up: Update = useCallback(p => setS(prev => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) })), [])
   const step = useRef(0)
+  // The saved tuning is applied once the page is running (pages are pre-rendered without it)
+  useEffect(() => {
+    let id = 'e6'
+    try { id = localStorage.getItem('chordmap.tuning') || 'e6' } catch { /* private mode */ }
+    const t = getTuning(id)
+    if (t.id !== 'e6') up({ tuning: t.id, tset: t.triadSets.length - 1 })
+  }, [up])
   const key = useMemo(() => buildKey(s.root, s.mode, s.alias), [s.root, s.mode, s.alias])
   const tuning = useMemo(() => getTuning(s.tuning), [s.tuning])
   const c = key.chords[s.sel] ?? key.chords[key.home]

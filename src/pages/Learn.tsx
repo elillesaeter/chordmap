@@ -1,20 +1,18 @@
 /** Courses as a book: contents on the left, the page in the middle, previous/next at the bottom */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { COURSES, PAGES, pageAt, source, titleOf } from '../courses/content'
 import { Doc } from '../courses/Doc'
 import { useLang } from '../i18n'
-import { Link } from '../router'
+import { Link } from 'react-router'
 import { getTuning } from '../theory/tunings'
 
-/** Lessons use the tuning picked in the Explorer */
-function savedTuning() {
-  try { return getTuning(localStorage.getItem('chordmap.tuning') || 'e6') } catch { return getTuning('e6') }
-}
 
 export function Learn({ path }: { path: string }) {
   const { t, lang } = useLang()
   const [menu, setMenu] = useState(false)
-  const [tuning] = useState(savedTuning)
+  // Lessons use the tuning picked in the Explorer (read after the page is running; pages are pre-rendered)
+  const [tuning, setTuning] = useState(() => getTuning('e6'))
+  useEffect(() => { try { setTuning(getTuning(localStorage.getItem('chordmap.tuning') || 'e6')) } catch { /* private mode */ } }, [])
   const i = pageAt(path), page = PAGES[i]
   const md = page ? source(lang, page.course, page.lesson?.file) : ''
   const pathOf = (p: (typeof PAGES)[number]) => (p.lesson ? p.lesson.path : p.course.path)
