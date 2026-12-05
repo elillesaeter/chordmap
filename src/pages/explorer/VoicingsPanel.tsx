@@ -28,9 +28,9 @@ export function VoicingsPanel() {
     if (!same) strumFrets(tuning, v.frets)
   }
   return (
-    <section className="panel" id="voicepanel">
+    <section className="card" id="voicepanel">
       <div className="phead">
-        <p className="label" id="vtitle">{t.voicings.title(c.name)}</p>
+        <h2 className="h" id="vtitle">{t.voicings.title(c.name)}</h2>
         <Seg id="vcat" items={cats} value={s.vcat} onChange={vcat => up({ vcat, voicing: null })} />
       </div>
       <div className="vgrid" id="vgrid">

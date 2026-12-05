@@ -41,6 +41,8 @@ export interface State {
   beats: number
   /** Index of the progression chord playing now, -1 when stopped */
   cur: number
+  /** Beat within the bar, for the beat dots */
+  beat: number
 }
 
 export type Update = (p: Partial<State> | ((s: State) => Partial<State>)) => void
@@ -58,6 +60,9 @@ export interface App {
   pickChord: (id: string) => void
   setMode: (m: ModeId, alias?: Alias) => void
   switchKey: (root: number, mode: ModeId) => void
+  setTuning: (id: string) => void
+  /** The shared beat clock behind the progression loop and the metronome */
+  clock: { play: () => void; stop: () => void; toggleClick: () => void; setBpm: (bpm: number) => void; jump: (i: number) => void }
 }
 
 export const AppContext = createContext<App>(null!)

@@ -5,7 +5,7 @@ import { Seg } from '../../components/Seg'
 import { useT } from '../../i18n'
 import { nameMap } from '../../theory/keys'
 import { BOTH_NAMES } from '../../theory/notes'
-import { FRETS, TUNINGS, getTuning, type TuningId } from '../../theory/tunings'
+import { FRETS, TUNINGS, type TuningId } from '../../theory/tunings'
 import { CAGED_ORDER } from '../../theory/voicings'
 import { useApp, type NeckTab, type State } from './app'
 import { cagedView, chordRole, labels, notesView, noteName, scalesView, triadsView, type Ctx } from './neckViews'
@@ -22,7 +22,7 @@ function newTarget(s: State, strings: number): State['quiz'] {
 }
 
 export function NeckPanel() {
-  const t = useT(), { s, up, key, c, tuning } = useApp()
+  const t = useT(), { s, up, key, c, tuning, setTuning } = useApp()
   const ctx: Ctx = { s, key, c, tuning, t }
   const quizOn = s.neck === 'notes' && s.nview === 'quiz'
   const r = s.neck === 'caged' ? cagedView(ctx) : s.neck === 'triads' ? triadsView(ctx) : s.neck === 'notes' ? notesView(ctx) : scalesView(ctx)
@@ -59,12 +59,6 @@ export function NeckPanel() {
       const st = latest.current
       if (st.neck === 'notes' && st.nview === 'quiz') up(x => ({ quiz: newTarget(x, tuning.midi.length) }))
     }, ok ? 800 : 1600)
-  }
-
-  const setTuning = (id: string) => {
-    const tu = getTuning(id)
-    try { localStorage.setItem('chordmap.tuning', tu.id) } catch { /* private mode */ }
-    up(st => ({ tuning: tu.id, voicing: null, quiz: { ...st.quiz, target: null }, tset: st.tset >= tu.triadSets.length ? tu.triadSets.length - 1 : st.tset }))
   }
 
   let ctrl
@@ -123,24 +117,39 @@ export function NeckPanel() {
     </div>
   }
 
+  const labelMode = s.neck === 'notes' ? 'name' : LABEL_MODE[s.lab]
+  const click = (si: number, f: number) => { if (!quizOn) playMidis([tuning.midi[si] + f]) }
   return (
-    <section className="panel" id="neckpanel">
+    <section className="card neckcard" id="neckpanel">
       <div className="phead">
-        <p className="label" id="ntitle">{s.neck === 'notes' ? t.neck.title : t.neck.titleFor(c.name)}</p>
+        <h2 className="h" id="ntitle">{s.neck === 'notes' ? t.neck.title : <>{t.neck.title} <span className="muted">· {t.explorer.inKey(c.name, t.key.title(key.name, s.mode))}</span></>}</h2>
         <div className="ctrls">
-          <Seg id="ntab" className="seg tabs" items={(['scales', 'caged', 'triads', 'notes'] as NeckTab[]).map(n => [n, t.neck.tabs[n]] as [NeckTab, string])} value={s.neck} onChange={neck => up({ neck })} />
-          <select id="tuning" aria-label={t.neck.tuning} value={s.tuning} onChange={e => setTuning(e.target.value)}>
-            {(Object.keys(TUNINGS) as TuningId[]).map(id => <option key={id} value={id}>{t.neck.tunings[id]}</option>)}
-          </select>
+          <Seg id="ntab" items={(['scales', 'caged', 'triads', 'notes'] as NeckTab[]).map(n => [n, t.neck.tabs[n]] as [NeckTab, string])} value={s.neck} onChange={neck => up({ neck })} />
           <Seg id="lab" items={(['name', 'deg', 'int'] as const).map(l => [l, t.neck.labels[l]] as [State['lab'], string])} value={s.lab} onChange={lab => up({ lab })} hidden={s.neck === 'notes'} />
         </div>
       </div>
       <div className="nctrl" id="nctrl">{ctrl}</div>
-      <div className="fscroll" id="fret">
-        <Fretboard tuning={tuning} notes={notes} rings={rings} regions={r.regions} labelMode={s.neck === 'notes' ? 'name' : LABEL_MODE[s.lab]}
-          onNoteClick={(si, f) => { if (!quizOn) playMidis([tuning.midi[si] + f]) }} />
+      <div className="neckwrap only-desk" id="fret">
+        <Fretboard tuning={tuning} notes={notes} rings={rings} regions={r.regions} labelMode={labelMode} onNoteClick={click} />
+      </div>
+      <div className="neckwrap vertical only-phone">
+        <Fretboard tuning={tuning} notes={notes.filter(n => n.fret <= 12)} rings={rings.filter(n => n.fret <= 12)} labelMode={labelMode}
+          onNoteClick={click} lastFret={12} orientation="vertical" />
       </div>
       <div id="quiz">{quiz}</div>
+      <div className="legendrow">
+        {s.neck !== 'notes' && <>
+          <span className="lg"><span className={'lgd ' + c.q} />{t.explorer.legend.tone}</span>
+          <span className="lg"><span className={'lgd ring ' + c.q} />{t.explorer.legend.root}</span>
+          <span className="lg"><span className="lgd scale" />{t.explorer.legend.scale}</span>
+        </>}
+        <span className="grow" />
+        <label className="lg only-desk"><span>{t.neck.tuning}</span>
+          <select id="tuning" className="select" value={s.tuning} onChange={e => setTuning(e.target.value)}>
+            {(Object.keys(TUNINGS) as TuningId[]).map(id => <option key={id} value={id}>{t.neck.tunings[id]}</option>)}
+          </select>
+        </label>
+      </div>
       <p className="fnote" id="fnote">{r.note + (s.voicing && s.neck !== 'notes' ? t.neck.voicingCircled : '')}</p>
     </section>
   )

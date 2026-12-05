@@ -66,7 +66,7 @@ export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], 
   const fw = H ? 44 : 46, gap = H ? 26 : 44
   const along = (f: number) => (f === 0 ? -20 : (f - 0.5) * fw)
   const across = (s: number) => (H ? (L - s) * gap : s * gap)
-  const nut = 40, side = H ? 34 : 44
+  const nut = H ? 58 : 58, side = H ? 34 : 44
   const len = lastFret * fw, width = L * gap
   const xy = (a: number, c: number) => (H ? { x: nut + a, y: side + c } : { x: side + c, y: nut + a })
   const pt = (s: number, f: number) => xy(along(f), across(s))
@@ -110,7 +110,7 @@ export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], 
         const p = pt(s, 0)
         return <Fragment key={'s' + s}>
           {seg('fstr' + off(s), 0, across(s), len, across(s), 'l', (0.85 + (L - s) * 0.32).toFixed(2))}
-          <text className={'fsn' + off(s)} x={H ? 10 : p.x} y={H ? p.y : 10}>{tuning.names[s]}</text>
+          <text className={'fsn' + off(s)} x={H ? 12 : p.x} y={H ? p.y : 12}>{tuning.names[s]}</text>
         </Fragment>
       })}
       {notes.map(n => {

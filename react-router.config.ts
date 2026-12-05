@@ -16,5 +16,5 @@ function learnPaths() {
 export default {
   appDirectory: 'src',
   ssr: false,
-  prerender: ['/', '/explorer', '/learn', ...learnPaths()],
+  prerender: ['/', '/explorer', '/explorer/map', '/explorer/chords', '/explorer/jam', '/learn', ...learnPaths()],
 } satisfies Config
