@@ -16,7 +16,13 @@ describe('course content', () => {
     for (const [, href] of md.matchAll(/\]\((\/[^)]*)\)/g)) expect(pageAt(href), href).toBeGreaterThanOrEqual(0)
     // Translations only for pages that exist in English
     const [, lang, dir, name] = file.split('/')
-    if (lang !== 'en') expect(allFiles()).toHaveProperty([`./en/${dir}/${name}`])
+    if (lang !== 'en') {
+      const en = allFiles()[`./en/${dir}/${name}`]
+      expect(en, 'English original').toBeTruthy()
+      // Same blocks and exercises in the same order: saved progress counts exercises by position
+      const shape = (s: string) => parts(s).map(p => p.kind === 'block' ? `${p.type}:${JSON.stringify(p.spec)}` : p.kind === 'exercises' ? `ex:${p.items.length}` : p.kind === 'section' ? 'sec' : '').filter(Boolean)
+      expect(shape(md)).toEqual(shape(en))
+    }
   })
   it('rejects mistakes in interactive blocks', () => {
     expect(() => parts('```fretboard\n{ "strngs": ["E"] }\n```')).toThrow(/unknown field/)

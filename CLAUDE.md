@@ -56,7 +56,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 ## Open threads
 - Elias may later buy a cheap side-project domain (e.g. `chordmap.<something>.dev`) and add it as a custom domain on the `freechordmap` Worker (Settings → Domains & Routes).
 - Courses planned: 1 The fretboard (drafted), 2 Degrees and roots (pentatonic box 1, relative major/minor), 3 Tension and release (4 and b7 resolving to chord tones), 4 All five pentatonic boxes, 5 Following the chords, 6 Blue note and the full major/minor scale.
-- Next steps for Learn: a UX round (incl. how the Explorer fits the navigation), progress in IndexedDB, mic pitch detection for the "play" step, drone/backing loop, spaced repetition for note names, Norwegian lesson translations once the English drafts are corrected.
+- Next steps for Learn: a UX round (incl. how the Explorer fits the navigation), progress in IndexedDB, mic pitch detection for the "play" step, drone/backing loop, spaced repetition for note names, Norwegian lessons exist as drafts in `courses/nb/` (keep them in step when the English is corrected; the content test checks blocks and exercise counts match).
 - Older ideas, not started: a mode overlay on the map, saving progressions, a drum loop, and showing the key signature on the staff for the selected chord's notes.
 - Next UX ideas: a richer landing page; sticky string names on the phone's vertical neck.
 - Known quirk, same as the original app: a few single pentatonic boxes reach fret 18 in every octave, so their shaded region runs past the last drawn fret.
