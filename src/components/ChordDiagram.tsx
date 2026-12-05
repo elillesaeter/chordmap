@@ -22,7 +22,7 @@ export function ChordDiagram({ v, tuning, root, chordQ, title, sub, on, onPick }
   const fr = v.frets, fretted = fr.filter((f): f is number => f != null && f > 0)
   const mx = fretted.length ? Math.max(...fretted) : 1, mn = fretted.length ? Math.min(...fretted) : 1
   const N = fr.length, start = mx <= 4 ? 1 : mn, rows = Math.max(4, mx - start + 1)
-  const x = (s: number) => 22 + s * 17, top = 30, fh = 20, W = 22 + (N - 1) * 17 + 14, H = top + rows * fh + 6
+  const x = (s: number) => 26 + s * 17, top = 30, fh = 20, W = 26 + (N - 1) * 17 + 14, H = top + rows * fh + 6
   let bar = null
   if (v.bar && v.rs != null) {
     const r = fr[v.rs] as number
@@ -40,13 +40,14 @@ export function ChordDiagram({ v, tuning, root, chordQ, title, sub, on, onPick }
           return <line key={'f' + j} className={nut ? 'dg-nut' : 'dg-fret'} x1={x(0)} x2={x(N - 1)} y1={top + j * fh} y2={top + j * fh} strokeWidth={nut ? 4 : 1.2} />
         })}
         {fr.map((_, s) => <line key={'s' + s} className="dg-str" x1={x(s)} x2={x(s)} y1={top} y2={top + rows * fh} strokeWidth={1} />)}
-        {start > 1 && <text className="dg-pos" x={x(0) - 9} y={top + fh / 2}>{start}</text>}
+        {start > 1 && <text className="dg-pos" x={x(0) - 9} y={top + fh / 2}>{start}fr</text>}
         {bar}
         {fr.map((f, s) => {
-          if (f == null) return <text key={'d' + s} className="dg-top" x={x(s)} y={top - 9}>×</text>
-          const lab = intervalName((tuning.midi[s] + f) % 12, root), cy = f === 0 ? top - 13 : top + (f - start + 0.5) * fh
-          return <g key={'d' + s} className={'dg-dot' + (lab === 'R' ? ' r' : '')}>
-            <circle cx={x(s)} cy={cy} r={f === 0 ? 6.5 : 7.5} /><text x={x(s)} y={cy}>{lab}</text>
+          if (f == null || f === 0) return <text key={'d' + s} className="dg-top" x={x(s)} y={top - 9}>{f == null ? '×' : '○'}</text>
+          const lab = intervalName((tuning.midi[s] + f) % 12, root), cy = top + (f - start + 0.5) * fh
+          return <g key={'d' + s} className="dg-dot">
+            {lab === 'R' && <circle className="ring" cx={x(s)} cy={cy} r={9.5} />}
+            <circle cx={x(s)} cy={cy} r={7.5} /><text x={x(s)} y={cy}>{lab}</text>
           </g>
         })}
       </svg>

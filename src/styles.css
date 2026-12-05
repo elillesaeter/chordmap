@@ -1,19 +1,18 @@
 /* Layout: desktop = sticky sidebar (key, scale, progression) + work area (map | chord, voicings, neck).
    Below 1200px the two wrappers dissolve (display:contents) and panels stack in learning order. */
 :root{
-  --bg:#edf0f3; --surface:#ffffff; --fg:#16202b; --muted:#5b6a79; --line:#c6cfd9; --tint:#e3e8ee;
-  --maj:#d4473a; --min:#13897f; --dom:#b97f08; --dim:#8a49c2; --on:#ffffff;
-  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  /* Dark theme only (design handoff, Dec 2026). Text on coloured fills is dark for contrast. */
+  --bg:#0E1116; --surface:#161B22; --surface2:#1E242D; --neck:#1A1F26; --sunk:#11151B;
+  --line:#2A313C; --line-hover:#4A5360; --fg:#E8EAED; --text2:#D5D9DE; --muted2:#B4BCC6; --muted:#9AA3AE; --tint:#1E242D;
+  --maj:#FF7B6B; --min:#4FD1C1; --dim:#B79CFF; --dom:#F2B33D;
+  --maj-t:#FF8A7B; --min-t:#5ED8C8; --dim-t:#C2AAFF; --dom-t:#F5C15E;
+  --on:#14100E;
+  --display:"Archivo", system-ui, sans-serif;
   --body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --nav-h:52px;
+  --nav-h:60px;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0e131a; --surface:#161d26; --fg:#e7ecf1; --muted:#92a0af; --line:#2c3744; --tint:#1d2631;
-  --maj:#ff6a5b; --min:#3ec6bb; --dom:#f1b43a; --dim:#b98af0; --on:#0e131a; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#0e131a; --surface:#161d26; --fg:#e7ecf1; --muted:#92a0af; --line:#2c3744; --tint:#1d2631;
-  --maj:#ff6a5b; --min:#3ec6bb; --dom:#f1b43a; --dim:#b98af0; --on:#0e131a; color-scheme:dark }
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -148,7 +147,7 @@ button:focus-visible,.vd:focus-visible,.node:focus-visible{outline:2px solid var
 .facts dt{color:var(--muted)} .facts dd{margin:0}
 .nexts{display:flex;gap:6px;flex-wrap:wrap}
 .nx{background:var(--surface);border:1.5px solid currentColor;border-radius:999px;padding:4px 12px;font-family:var(--mono);font-weight:600;font-size:14px}
-.c-maj{color:var(--maj)} .c-min{color:var(--min)} .c-dom7{color:var(--dom)} .c-dim{color:var(--dim)}
+.c-maj{color:var(--maj-t)} .c-min{color:var(--min-t)} .c-dom7{color:var(--dom-t)} .c-dim{color:var(--dim-t)}
 .bg-maj{background:var(--maj)} .bg-min{background:var(--min)} .bg-dom7{background:var(--dom)} .bg-dim{background:var(--dim)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px}
@@ -167,13 +166,13 @@ button:focus-visible,.vd:focus-visible,.node:focus-visible{outline:2px solid var
 .vd b{font-family:var(--mono);font-size:14px;color:var(--fg)}
 .vd small{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.3}
 .vd svg{display:block}
-.dg-str{stroke:var(--muted)} .dg-fret{stroke:var(--line)} .dg-nut{stroke:var(--fg);stroke-width:4}
+.dg-str{stroke:#5A6470} .dg-fret{stroke:#343C47} .dg-nut{stroke:var(--text2);stroke-width:5}
 .dg-top{font-family:var(--mono);font-size:11px;fill:var(--muted);text-anchor:middle}
 .dg-pos{font-family:var(--mono);font-size:10px;fill:var(--muted);text-anchor:end;dominant-baseline:central}
 .dg-bar{fill:currentColor;opacity:.22}
-.dg-dot circle{fill:var(--surface);stroke:currentColor;stroke-width:1.6}
-.dg-dot text{font-family:var(--mono);font-size:8px;font-weight:600;fill:var(--fg);text-anchor:middle;dominant-baseline:central}
-.dg-dot.r circle{fill:currentColor} .dg-dot.r text{fill:var(--on)}
+.dg-dot circle{fill:currentColor;stroke:none}
+.dg-dot text{font-family:var(--mono);font-size:8px;font-weight:600;fill:var(--on);text-anchor:middle;dominant-baseline:central}
+.dg-dot .ring{fill:none;stroke:#F3F4F6;stroke-width:1.5}
 .vnote{font-size:12.5px;color:var(--muted);margin:12px 0 0;max-width:80ch}
 
 /* Neck */
@@ -183,31 +182,35 @@ button:focus-visible,.vd:focus-visible,.node:focus-visible{outline:2px solid var
 .fscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 svg.neck{display:block;width:100%;min-width:760px;height:auto}
 .widget svg.neck{min-width:560px}
-.fwood{fill:color-mix(in srgb,var(--dom) 7%,var(--surface))}
-.fwire{stroke:var(--line);stroke-width:2}
-.fnut{stroke:var(--fg);stroke-width:5}
-.fstr{stroke:var(--muted);opacity:.7}
-.fnum{font-family:var(--mono);font-size:10px;fill:var(--muted);text-anchor:middle}
-.fsn{font-family:var(--mono);font-size:10px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
-.finlay{fill:var(--line)}
-.rg{fill:var(--fg);opacity:.07}
-.rg.alt{fill:var(--dom);opacity:.11}
+.fwood{fill:var(--neck)}
+.fwire{stroke:#343C47;stroke-width:2}
+.fnut{stroke:var(--text2);stroke-width:6}
+.fstr{stroke:#5A6470}
+.fnum{font-family:var(--mono);font-size:11px;fill:var(--muted);text-anchor:middle}
+.fsn{font-family:var(--mono);font-size:11px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.fsn.off{opacity:.45}
+.fstr.off{opacity:.35}
+.finlay{fill:var(--line-hover)}
+.rg{fill:var(--fg);opacity:.06}
+.rg.alt{fill:var(--dom);opacity:.1}
 .rgl{font-family:var(--display);font-weight:800;font-size:12px;fill:var(--muted);text-anchor:middle}
 .fd{cursor:pointer}
-.fd circle{stroke-width:1.6}
-.fd text{font-family:var(--mono);font-size:9.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.fs circle{fill:var(--surface);stroke:var(--muted)} .fs text{fill:var(--fg)}
+.fd circle{stroke-width:2}
+.fd text{font-family:var(--mono);font-size:10px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fs circle{fill:var(--bg);stroke:#7E8894} .fs text{fill:var(--text2)}
 .fc.q-maj circle{stroke:var(--maj);stroke-width:2.4} .fc.q-min circle{stroke:var(--min);stroke-width:2.4}
 .fc.q-dom7 circle{stroke:var(--dom);stroke-width:2.4} .fc.q-dim circle{stroke:var(--dim);stroke-width:2.4}
-.fb circle{fill:var(--surface);stroke:var(--dim);stroke-dasharray:3 2} .fb text{fill:var(--dim)}
+.fb circle{fill:var(--bg);stroke:var(--dim);stroke-dasharray:3 2} .fb text{fill:var(--dim-t)}
 .ft.q-maj circle{fill:var(--maj);stroke:var(--maj)} .ft.q-min circle{fill:var(--min);stroke:var(--min)}
 .ft.q-dom7 circle{fill:var(--dom);stroke:var(--dom)} .ft.q-dim circle{fill:var(--dim);stroke:var(--dim)}
 .ft text{fill:var(--on)}
-.ft.root circle{stroke:var(--fg);stroke-width:2.6}
+.fd .ring{fill:none;stroke:#F3F4F6;stroke-width:2}
 .fn circle{fill:var(--fg);stroke:var(--fg)} .fn text{fill:var(--bg)}
-.fq circle{fill:var(--fg);stroke:var(--fg);stroke-width:3} .fq text{fill:var(--bg);font-size:12px}
-.fok circle{fill:var(--min);stroke:var(--min)} .fok text{fill:var(--on)}
-.fbad circle{fill:var(--maj);stroke:var(--maj)} .fbad text{fill:var(--on)}
+.flm circle{fill:var(--dom);stroke:var(--dom)} .flm text{fill:#221602}
+.fq circle{fill:#F3F4F6;stroke:#F3F4F6} .fq text{fill:var(--bg);font-size:12px}
+.fok circle{fill:var(--min);stroke:var(--min)} .fok text{fill:#06201C}
+.fbad circle{fill:var(--maj);stroke:var(--maj)} .fbad text{fill:#1A0907}
+.fx circle{stroke:var(--dim);stroke-width:3}
 .fkey text{text-decoration:underline}
 .vring{fill:none;stroke:var(--fg);stroke-width:2.4;pointer-events:none}
 .shring{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-dasharray:3 2.5;pointer-events:none}
