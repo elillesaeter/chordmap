@@ -147,11 +147,5 @@ export function notesView(ctx: Ctx): NeckView {
     const note = s.note === 'nat' ? t.neck.naturalsNote : t.neck.noteCount(noteName(key, s.note), count, FRETS)
     return { notes: cm.list(), regions: [], rings: [], note }
   }
-  const q = s.quiz
-  if (q.target) {
-    const { s: si, f } = q.target, pc = (tuning.midi[si] + f) % 12
-    if (q.answer == null) cm.set({ string: si, fret: f, role: 'question', labels: names(pc), text: '?' })
-    else cm.set({ string: si, fret: f, role: q.answer === pc ? 'correct' : 'wrong', labels: names(pc) })
-  }
   return { notes: cm.list(), regions: [], rings: [], note: t.neck.quizNote }
 }

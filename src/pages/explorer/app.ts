@@ -9,8 +9,6 @@ import type { Alias } from '../../theory/keys'
 export type NeckTab = 'scales' | 'caged' | 'triads' | 'notes'
 export type LabelChoice = 'name' | 'deg' | 'int'
 
-export interface Quiz { target: { s: number; f: number } | null; score: number; total: number; streak: number; best: number; answer: number | null }
-
 export interface State {
   root: number
   mode: ModeId
@@ -33,7 +31,6 @@ export interface State {
   note: number | 'nat'
   nview: 'explore' | 'quiz'
   qrange: number
-  quiz: Quiz
   prog: string[]
   playing: boolean
   click: boolean

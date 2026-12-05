@@ -2,22 +2,21 @@
 
 The A string works exactly like the low E string: two frets between letters, except B to C and E to F, which are one fret apart. Only the starting point is different.
 
+```rule
+{ "from": "A" }
+```
+
 ## See
 
 ```fretboard
-{ "strings": ["A"], "frets": [0, 12], "notes": "naturals", "highlight": ["A"] }
+{ "strings": ["A"], "frets": [0, 12], "notes": "naturals", "landmarks": true }
 ```
 
 The landmarks on the A string:
 
-```fretboard
-{ "strings": ["A"], "frets": [0, 12], "notes": ["C", "D", "E", "A"], "highlight": ["C", "D", "E", "A"] }
+```landmarks
+{ "string": "A" }
 ```
-
-- **3rd fret: C**
-- **5th fret: D**
-- **7th fret: E**
-- **12th fret: A**, the open string again
 
 Notice how the two strings connect: the **5th fret of the low E string is A**, the same note as the open A string. That is the 5th-fret rule you may know from tuning. It also means every note on the A string sits five frets lower than the same note on the E string.
 

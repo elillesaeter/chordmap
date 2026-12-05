@@ -2,28 +2,25 @@
 
 The natural notes are the seven letters without a sharp or a flat: **A B C D E F G**. After G it starts over at A. On the guitar, every letter is two frets from the next one, with two exceptions: **B to C** and **E to F** sit right next to each other, one fret apart.
 
-That one rule is all you need. Start on the open E string and walk up:
+```rule
+{ "from": "E" }
+```
 
 ## See
 
-```fretboard
-{ "strings": ["E"], "frets": [0, 12], "notes": "naturals", "highlight": ["E"] }
-```
-
-E is the open string. F comes right after it (E to F is one of the two short steps). Then G, A and B are two frets apart each. B to C is the other short step. Then D, and at fret 12 you are back on E, one octave higher.
-
-The dots on the neck give you landmarks, so you rarely have to count from the nut:
+Start on the open E string and walk up. Every note lands where the rule says, and at fret 12 you are back on E, one octave higher.
 
 ```fretboard
-{ "strings": ["E"], "frets": [0, 12], "notes": ["G", "A", "B", "E"], "highlight": ["G", "A", "B", "E"] }
+{ "strings": ["E"], "frets": [0, 12], "notes": "naturals", "landmarks": true }
 ```
 
-- **3rd fret: G**
-- **5th fret: A**
-- **7th fret: B**
-- **12th fret: E**, the open string again
+The dots on the neck are your landmarks, so you rarely have to count from the nut:
 
-The notes in between are one step away from a landmark. C is one fret above B, and D is two frets below E at the 12th fret.
+```landmarks
+{ "string": "E" }
+```
+
+The other notes are one step from a landmark. **C** is one fret above B, and **D** is two frets below the E at fret 12.
 
 > Fret 12 is always the open string an octave up. Everything from fret 12 to 24 repeats the first twelve frets.
 

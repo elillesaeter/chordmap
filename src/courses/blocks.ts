@@ -5,11 +5,18 @@
  *   { "strings": ["E"], "frets": [0, 12], "notes": "naturals", "highlight": ["C"] }
  *   ```
  * Strings are named as on a standard six-string (E A D G B e), so lessons work on any tuning.
+ *
+ * Types:
+ *   fretboard  notes on the neck. "landmarks": true colours the landmark notes and adds an
+ *              "All naturals / Landmarks only" switch; the other strings are dimmed.
+ *   quiz       name the highlighted note (strings, frets, notes)
+ *   rule       the natural notes from a letter to its octave with the frets between them: { "from": "E" }
+ *   landmarks  the landmark notes of one string as tiles: { "string": "E" }
  */
 import { NATURALS, namePc, type PC } from '../theory/notes'
 import type { Tuning } from '../theory/tunings'
 
-export const BLOCK_TYPES = ['fretboard', 'quiz'] as const
+export const BLOCK_TYPES = ['fretboard', 'quiz', 'rule', 'landmarks'] as const
 export type BlockType = (typeof BLOCK_TYPES)[number]
 
 export interface BlockSpec {
@@ -23,6 +30,12 @@ export interface BlockSpec {
   highlight?: string[]
   /** fretboard: show note names or hide them; default name */
   labels?: 'name' | 'hidden'
+  /** fretboard: colour landmarks and offer a "landmarks only" switch */
+  landmarks?: boolean
+  /** rule: the letter to start from */
+  from?: string
+  /** landmarks: the string */
+  string?: string
 }
 
 const SIX = ['E', 'A', 'D', 'G', 'B', 'e']
@@ -32,7 +45,7 @@ const NOTE = /^[A-G](#|b)?$/
 export function parseBlock(type: string, body: string): BlockSpec {
   if (!BLOCK_TYPES.includes(type as BlockType)) throw new Error(`unknown block type "${type}"`)
   const spec = JSON.parse(body) as BlockSpec
-  const known = ['strings', 'frets', 'notes', 'highlight', 'labels']
+  const known = ['strings', 'frets', 'notes', 'highlight', 'labels', 'landmarks', 'from', 'string']
   for (const k of Object.keys(spec)) if (!known.includes(k)) throw new Error(`unknown field "${k}"`)
   for (const s of spec.strings ?? []) if (!SIX.includes(s)) throw new Error(`unknown string "${s}"`)
   if (spec.frets && !(spec.frets.length === 2 && spec.frets[0] >= 0 && spec.frets[0] <= spec.frets[1] && spec.frets[1] <= 17)) throw new Error('frets must be [lo, hi] within 0–17')
@@ -41,6 +54,9 @@ export function parseBlock(type: string, body: string): BlockSpec {
   } else if (spec.notes && !['naturals', 'all'].includes(spec.notes)) throw new Error(`bad notes "${spec.notes}"`)
   for (const n of spec.highlight ?? []) if (!NOTE.test(n)) throw new Error(`bad highlight "${n}"`)
   if (spec.labels && !['name', 'hidden'].includes(spec.labels)) throw new Error(`bad labels "${spec.labels}"`)
+  if (spec.from != null && !/^[A-G]$/.test(spec.from)) throw new Error(`bad from "${spec.from}"`)
+  if (spec.string != null && !SIX.includes(spec.string)) throw new Error(`unknown string "${spec.string}"`)
+  if (type === 'landmarks' && !spec.string) throw new Error('landmarks needs a string')
   return spec
 }
 
@@ -49,3 +65,6 @@ export const stringsOf = (t: Tuning, spec: BlockSpec) => (spec.strings ?? SIX).m
 export const fretsOf = (spec: BlockSpec): [number, number] => spec.frets ?? [0, 12]
 export const notesOf = (spec: BlockSpec): PC[] =>
   spec.notes === 'all' ? [...Array(12).keys()] : Array.isArray(spec.notes) ? spec.notes.map(namePc) : NATURALS
+
+/** Open pitch class of a string named as on a standard six-string */
+export const openPcOf = (name: string) => [4, 9, 2, 7, 11, 4][SIX.indexOf(name)]

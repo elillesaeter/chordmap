@@ -10,7 +10,7 @@ export function NavBar() {
     ['/learn', t.landing.learnTitle, path.startsWith('/learn')],
   ]
   return (
-    <nav className={'nav' + (path.startsWith('/explorer') ? ' hide-phone' : '')} aria-label="Main">
+    <nav className={'nav' + (path.startsWith('/explorer') ? ' hide-phone' : '') + (path.startsWith('/learn') ? ' hide-phone-learn' : '')} aria-label="Main">
       <Link to="/" className="brand">{t.brand.title}</Link>
       {items.map(([to, label, on]) => <Link key={to} to={to} className="item" aria-current={on ? 'page' : undefined}>{label}</Link>)}
       <label className="langlbl"><span>{t.language}</span><LangSelect /></label>

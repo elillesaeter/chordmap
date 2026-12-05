@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { COURSES, PAGES, allFiles, pageAt, titleOf } from './content'
-import { parts } from './Doc'
+import { parts, summary } from './Doc'
+import { lessonStatus } from './progress'
 
 describe('course content', () => {
   const files = Object.entries(allFiles())
@@ -22,6 +23,19 @@ describe('course content', () => {
     expect(() => parts('```quiz\n{ "strings": ["X"] }\n```')).toThrow(/unknown string/)
     expect(() => parts('```quiz\n{ "notes": ["H"] }\n```')).toThrow(/bad note/)
     expect(() => parts('```fretboard\n{ "frets": [5, 30] }\n```')).toThrow(/frets/)
+  })
+  it('reads lesson structure from the Markdown: sections, quiz and exercises', () => {
+    const s = summary(allFiles()['./en/01-fretboard/01-natural-notes-e.md'])
+    expect(s.sections.map(x => [x.text, x.has])).toEqual([['See', null], ['Test', 'quiz'], ['Play', 'exercises']])
+    expect(s).toMatchObject({ hasQuiz: true, exercises: 3 })
+    const ps = parts(allFiles()['./en/01-fretboard/01-natural-notes-e.md'])
+    expect(ps.slice(0, 2).map(p => p.kind)).toEqual(['title', 'lede'])
+  })
+  it('a lesson is done when the streak reaches 10 and every exercise is ticked', () => {
+    expect(lessonStatus(true, 3, {})).toMatchObject({ test: false, play: false, done: false })
+    expect(lessonStatus(true, 3, { best: 10, done: [0, 1] })).toMatchObject({ test: true, play: false, done: false })
+    expect(lessonStatus(true, 3, { best: 12, done: [0, 1, 2] }).done).toBe(true)
+    expect(lessonStatus(false, 0, {}).done).toBe(false) // an intro page is never "done"
   })
   it('every page has a unique path', () => {
     const paths = PAGES.map(p => (p.lesson ? p.lesson.path : p.course.path))

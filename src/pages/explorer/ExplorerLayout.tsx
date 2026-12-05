@@ -15,7 +15,7 @@ function initialState(): State {
   return {
     root: 0, mode: 'maj', alias: null, sel: 'I', vcat: 'base', voicing: null,
     neck: 'scales', lab: 'name', view: 'pent', pos: [], shape: 'all', overlay: 'pent', tset: tuning.triadSets.length - 1, tuning: tuning.id,
-    note: 0, nview: 'explore', qrange: 12, quiz: { target: null, score: 0, total: 0, streak: 0, best: 0, answer: null },
+    note: 0, nview: 'explore', qrange: 12,
     prog: ['I', 'V', 'vi', 'IV'], playing: false, click: false, bpm: 88, beats: 4, cur: -1, beat: 0,
   }
 }
@@ -50,7 +50,7 @@ export default function ExplorerLayout() {
     setTuning: (id: string) => {
       const tu = getTuning(id)
       try { localStorage.setItem('chordmap.tuning', tu.id) } catch { /* private mode */ }
-      up(st => ({ tuning: tu.id, voicing: null, quiz: { ...st.quiz, target: null }, tset: st.tset >= tu.triadSets.length ? tu.triadSets.length - 1 : st.tset }))
+      up(st => ({ tuning: tu.id, voicing: null, tset: st.tset >= tu.triadSets.length ? tu.triadSets.length - 1 : st.tset }))
     },
     // Move to another key with the same notes, keeping the selected chord and the progression where they exist
     switchKey: (root: number, mode: ModeId) => {

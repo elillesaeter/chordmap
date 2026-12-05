@@ -100,3 +100,29 @@ describe('scale positions', () => {
     }
   })
 })
+
+describe('landmarks', async () => {
+  const { landmarkFrets, fromLandmark, naturalSteps } = await import('./landmarks')
+  it('match the course text on the E and A strings', () => {
+    expect(landmarkFrets(4)).toEqual([0, 3, 5, 7, 12])  // E G A B E
+    expect(landmarkFrets(9)).toEqual([0, 3, 5, 7, 12])  // A C D E A
+    expect(landmarkFrets(7)).toEqual([0, 5, 7, 9, 12])  // G string: G C D E G
+  })
+  it('explain a fret from the nearest landmark', () => {
+    expect(fromLandmark(4, 8)).toEqual({ at: 7, steps: 1 })   // C: one above B
+    expect(fromLandmark(4, 10)).toEqual({ at: 12, steps: -2 }) // D: two below E
+    expect(fromLandmark(4, 1)).toEqual({ at: 0, steps: 1 })   // F: one above open E
+    expect(fromLandmark(4, 5)).toEqual({ at: 5, steps: 0 })   // A is a landmark
+    expect(fromLandmark(11, 8)).toEqual({ at: 5, steps: 3 })  // G on the B string: three above E
+  })
+  it('every fret on every string of every tuning is near a landmark', () => {
+    for (const t of TUNING_LIST) for (const m of t.midi) for (let f = 0; f <= FRETS; f++) {
+      const { at, steps } = fromLandmark(m % 12, f)
+      expect(Math.abs(steps)).toBeLessThanOrEqual(4)
+      expect(at + steps).toBe(f)
+    }
+  })
+  it('the one rule: two frets between letters except B–C and E–F', () => {
+    expect(naturalSteps('E').map(x => x.letter + x.gap).join(' ')).toBe('E1 F2 G2 A2 B1 C2 D2 E0')
+  })
+})

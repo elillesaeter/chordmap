@@ -1,25 +1,15 @@
-import { useEffect, useRef } from 'react'
 import { playMidis } from '../../audio/guitar'
 import { Fretboard, type LabelMode, type Ring } from '../../components/Fretboard'
 import { Seg } from '../../components/Seg'
 import { useT } from '../../i18n'
 import { nameMap } from '../../theory/keys'
-import { BOTH_NAMES } from '../../theory/notes'
 import { FRETS, TUNINGS, type TuningId } from '../../theory/tunings'
 import { CAGED_ORDER } from '../../theory/voicings'
+import { NoteQuiz } from '../../exercises/NoteQuiz'
 import { useApp, type NeckTab, type State } from './app'
 import { cagedView, chordRole, labels, notesView, noteName, scalesView, triadsView, type Ctx } from './neckViews'
 
 const LABEL_MODE: Record<State['lab'], LabelMode> = { name: 'name', deg: 'degree', int: 'interval' }
-
-/** A random quiz position, never the same as the last one */
-function newTarget(s: State, strings: number): State['quiz'] {
-  const q = s.quiz
-  let t
-  do t = { s: Math.floor(Math.random() * strings), f: Math.floor(Math.random() * (s.qrange + 1)) }
-  while (q.target && t.s === q.target.s && t.f === q.target.f)
-  return { ...q, target: t, answer: null }
-}
 
 export function NeckPanel() {
   const t = useT(), { s, up, key, c, tuning, setTuning } = useApp()
@@ -38,27 +28,6 @@ export function NeckPanel() {
       if (i >= 0) notes[i] = n; else notes.push(n)
       rings.push({ string: si, fret: f })
     })
-  }
-
-  // The quiz needs a target that fits the range and the tuning
-  const q = s.quiz
-  useEffect(() => {
-    if (quizOn && (!q.target || q.target.f > s.qrange || q.target.s >= tuning.midi.length)) up(st => ({ quiz: newTarget(st, tuning.midi.length) }))
-  }, [quizOn, q.target, s.qrange, tuning, up])
-
-  const latest = useRef(s)
-  latest.current = s
-  const timer = useRef<number>(undefined)
-  const answer = (ans: number) => {
-    if (!q.target || q.answer != null) return
-    const pc = (tuning.midi[q.target.s] + q.target.f) % 12, ok = ans === pc
-    up({ quiz: { ...q, answer: ans, total: q.total + 1, score: q.score + (ok ? 1 : 0), streak: ok ? q.streak + 1 : 0, best: ok ? Math.max(q.best, q.streak + 1) : q.best } })
-    playMidis([tuning.midi[q.target.s] + q.target.f])
-    clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
-      const st = latest.current
-      if (st.neck === 'notes' && st.nview === 'quiz') up(x => ({ quiz: newTarget(x, tuning.midi.length) }))
-    }, ok ? 800 : 1600)
   }
 
   let ctrl
@@ -99,22 +68,8 @@ export function NeckPanel() {
             <button className="chip" aria-pressed={s.note === 'nat'} onClick={() => up({ note: 'nat' })}>{t.neck.allNaturals}</button>
           </div></div>
         : <div className="ctrl"><span>{t.neck.range}</span>
-            <Seg id="qrange" items={t.neck.ranges(FRETS)} value={s.qrange} onChange={qrange => up(st => ({ qrange, quiz: { ...st.quiz, target: null } }))} /></div>}
+            <Seg id="qrange" items={t.neck.ranges(FRETS)} value={s.qrange} onChange={qrange => up({ qrange })} /></div>}
     </>
-  }
-
-  let quiz = null
-  if (quizOn && q.target) {
-    const pc = (tuning.midi[q.target.s] + q.target.f) % 12
-    const msg = q.answer == null ? t.neck.quizAsk(tuning.midi.length - q.target.s, tuning.names[q.target.s], q.target.f)
-      : q.answer === pc ? t.neck.quizRight(BOTH_NAMES[pc]) : t.neck.quizWrong(BOTH_NAMES[pc])
-    quiz = <div className="quiz">
-      <div className="qstat">
-        <span className={'qmsg' + (q.answer == null ? '' : q.answer === pc ? ' ok' : ' bad')}>{msg}</span>
-        <span>{t.neck.score} <b>{q.score}/{q.total}</b></span><span>{t.neck.streak} <b>{q.streak}</b></span><span>{t.neck.best} <b>{q.best}</b></span>
-      </div>
-      <div className="qrow" id="qanswers">{BOTH_NAMES.map((n, i) => <button key={i} disabled={q.answer != null} onClick={() => answer(i)}>{n}</button>)}</div>
-    </div>
   }
 
   const labelMode = s.neck === 'notes' ? 'name' : LABEL_MODE[s.lab]
@@ -129,6 +84,7 @@ export function NeckPanel() {
         </div>
       </div>
       <div className="nctrl" id="nctrl">{ctrl}</div>
+      {quizOn ? <NoteQuiz key={tuning.id + s.qrange} tuning={tuning} strings={tuning.midi.map((_, i) => i)} frets={[0, s.qrange]} notes={[...Array(12).keys()]} /> : <>
       <div className="neckwrap only-desk" id="fret">
         <Fretboard tuning={tuning} notes={notes} rings={rings} regions={r.regions} labelMode={labelMode} onNoteClick={click} />
       </div>
@@ -136,7 +92,7 @@ export function NeckPanel() {
         <Fretboard tuning={tuning} notes={notes.filter(n => n.fret <= 12)} rings={rings.filter(n => n.fret <= 12)} labelMode={labelMode}
           onNoteClick={click} lastFret={12} orientation="vertical" />
       </div>
-      <div id="quiz">{quiz}</div>
+      </>}
       <div className="legendrow">
         {s.neck !== 'notes' && <>
           <span className="lg"><span className={'lgd ' + c.q} />{t.explorer.legend.tone}</span>

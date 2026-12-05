@@ -51,6 +51,8 @@ interface Props {
   /** Strings drawn at full strength; the others are dimmed (default: all) */
   activeStrings?: number[]
   orientation?: 'horizontal' | 'vertical'
+  /** Tighter frets and strings, for small screens */
+  compact?: boolean
 }
 
 const ROLE_CLASS: Record<NoteRole, (q?: MapQuality) => string> = {
@@ -59,14 +61,14 @@ const ROLE_CLASS: Record<NoteRole, (q?: MapQuality) => string> = {
 }
 const INLAYS = [3, 5, 7, 9, 12, 15, 17]
 
-export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], onNoteClick, lastFret = FRETS, activeStrings, orientation = 'horizontal' }: Props) {
+export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], onNoteClick, lastFret = FRETS, activeStrings, orientation = 'horizontal', compact = false }: Props) {
   const t = useT()
   const N = tuning.midi.length, L = N - 1, H = orientation === 'horizontal'
   // Positions: "along" runs from the nut up the neck, "across" from string to string
-  const fw = H ? 44 : 46, gap = H ? 26 : 44
-  const along = (f: number) => (f === 0 ? -20 : (f - 0.5) * fw)
+  const fw = compact ? 29 : H ? 44 : 46, gap = compact ? 19 : H ? 26 : 44
+  const along = (f: number) => (f === 0 ? (compact ? -13 : -20) : (f - 0.5) * fw)
   const across = (s: number) => (H ? (L - s) * gap : s * gap)
-  const nut = H ? 58 : 58, side = H ? 34 : 44
+  const nut = compact ? 34 : 58, side = H ? (compact ? 16 : 34) : 44
   const len = lastFret * fw, width = L * gap
   const xy = (a: number, c: number) => (H ? { x: nut + a, y: side + c } : { x: side + c, y: nut + a })
   const pt = (s: number, f: number) => xy(along(f), across(s))
@@ -110,7 +112,7 @@ export function Fretboard({ tuning, notes, labelMode, regions = [], rings = [], 
         const p = pt(s, 0)
         return <Fragment key={'s' + s}>
           {seg('fstr' + off(s), 0, across(s), len, across(s), 'l', (0.85 + (L - s) * 0.32).toFixed(2))}
-          <text className={'fsn' + off(s)} x={H ? 12 : p.x} y={H ? p.y : 12}>{tuning.names[s]}</text>
+          <text className={'fsn' + off(s)} x={H ? (compact ? 8 : 12) : p.x} y={H ? p.y : 12}>{tuning.names[s]}</text>
         </Fragment>
       })}
       {notes.map(n => {
