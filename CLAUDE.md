@@ -5,7 +5,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 - **Live:** https://freechordmap.elias-lillesater.workers.dev/, a Cloudflare Worker with static assets only (`wrangler.jsonc`, no Worker code). Deploy with `npm run deploy` (build + `wrangler deploy`). There is no automatic deploy on push unless Workers Builds is connected to the repo in the dashboard.
 - **Retired:** the Cloudflare Pages project (freechordmap.pages.dev) is replaced by the Worker.
 - **Old host:** https://elillesaeter.github.io/chordmap/ (GitHub Pages) still serves the pre-React app and can be turned off in repo Settings → Pages.
-- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with a language picker next to the version: English (default) and Norwegian.
+- **Owner:** Elias, who plays a 7-string. He writes to Claude in Norwegian. **UI text is English** (matching YouTube lesson terms), with a language picker in the top bar: English (default) and Norwegian.
 
 ## Commands
 
@@ -25,6 +25,7 @@ Interactive guitar theory and practice app: keys and modes, a chord map, voicing
 | `src/i18n/` | `en.ts` and `nb.ts` hold every UI string, with templates as typed functions. `useT()` reads the active language. The choice is saved in localStorage (`chordmap.lang`). A new language is a file typed `Messages` added to `LANGUAGES`. `i18n.test.ts` checks that every language has the same entries. In Norwegian, "parallelltoneart" means the English relative key, and "varianttoneart" the English parallel key. Note names stay international (B, not H). |
 | `src/components/` | `Fretboard` (driven by props: notes with roles, label mode name/degree/interval/hidden, regions, rings, onNoteClick), `ChordDiagram`, `Seg` |
 | `src/router.tsx`, `src/App.tsx` | A tiny History API router (`usePath`, `navigate`, `<Link>`). Routes: `/` landing, `/explorer`, `/learn/<course>/<lesson>`. Vite `base` is `/` so deep links load their assets; the service worker falls back to `index.html` for navigations, so deep links work offline too. |
+| `src/components/NavBar.tsx` | Sticky top bar on every page: Home, Explorer, Learn and the language picker (`--nav-h` in CSS; sticky sidebars start below it) |
 | `src/pages/Landing.tsx` | Landing page with the two doors, Explorer and Learn |
 | `src/pages/Learn.tsx` | Courses as a book (like the Rust book): contents on the left (a menu button below 900px), the page, previous/next. Lessons use the tuning saved by the Explorer. |
 | `src/courses/` | Course content as Markdown: `<lang>/<NN-course>/index.md` (chapter intro) and `<NN-lesson>.md`. Number prefixes give the order and are dropped from URLs; the first `# ` line is the title; other languages fall back to English. Fenced blocks ` ```fretboard ` and ` ```quiz ` with a JSON body become interactive (`blocks.ts` documents and validates the fields; strings are named E A D G B e so lessons work on any tuning). `Doc.tsx` renders with `marked`. `content.test.ts` checks titles, blocks and internal links. Elias corrects the lesson drafts Claude writes. |

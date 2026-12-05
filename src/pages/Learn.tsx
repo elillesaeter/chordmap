@@ -1,6 +1,5 @@
 /** Courses as a book: contents on the left, the page in the middle, previous/next at the bottom */
 import { useState } from 'react'
-import { LangSelect } from '../components/LangSelect'
 import { COURSES, PAGES, pageAt, source, titleOf } from '../courses/content'
 import { Doc } from '../courses/Doc'
 import { useLang } from '../i18n'
@@ -26,8 +25,6 @@ export function Learn({ path }: { path: string }) {
   return (
     <div className="book">
       <nav className={'toc' + (menu ? ' open' : '')} aria-label={t.learn.contents} onClick={e => { if ((e.target as Element).closest('a')) setMenu(false) }}>
-        <Link to="/" className="tochome">{t.brand.title}</Link>
-        <Link to="/explorer" className="tocx">{t.landing.explorerTitle}</Link>
         <p className="label">{t.learn.contents}</p>
         <ol>
           {COURSES.map((c, ci) => (
@@ -41,8 +38,8 @@ export function Learn({ path }: { path: string }) {
             </li>
           ))}
         </ol>
-        <LangSelect />
       </nav>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <main className="page">
         <button className="btn small menubtn" aria-expanded={menu} onClick={() => setMenu(m => !m)}>☰ {t.learn.menu}</button>
         {page ? <Doc key={current + lang} md={md} tuning={tuning} /> : <p className="prose">{t.learn.notFound}</p>}

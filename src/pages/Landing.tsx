@@ -1,4 +1,3 @@
-import { LangSelect } from '../components/LangSelect'
 import { useT } from '../i18n'
 import { Link } from '../router'
 
@@ -9,7 +8,7 @@ export function Landing() {
       <header className="brand">
         <h1>{t.brand.title}</h1>
         <p className="lede">{t.landing.tagline}</p>
-        <p className="ver"><span>{__APP_VERSION__}</span><LangSelect /></p>
+        <p className="ver">{__APP_VERSION__}</p>
       </header>
       <div className="doors">
         <Link to="/explorer" className="panel door">

@@ -1,9 +1,7 @@
 /** The chord map explorer: key, map, chord card, voicings, neck and progression */
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { strum } from '../audio/guitar'
-import { LangSelect } from '../components/LangSelect'
 import { useT } from '../i18n'
-import { Link } from '../router'
 import { buildKey, keySig, sigKeyName, type Alias } from '../theory/keys'
 import { MODES, type ModeId } from '../theory/modes'
 import { getTuning } from '../theory/tunings'
@@ -61,10 +59,9 @@ export function Explorer() {
       <div className="app">
         <aside className="side">
           <header className="brand">
-            <h1><Link to="/" className="home">{t.brand.title}</Link></h1>
+            <h1>{t.brand.title}</h1>
             <p className="lede">{t.brand.lede}</p>
-            <p className="ver"><span id="ver">{__APP_VERSION__}</span>
-              <LangSelect /></p>
+            <p className="ver" id="ver">{__APP_VERSION__}</p>
           </header>
           <KeyPanel />
           <ProgressionPanel />
