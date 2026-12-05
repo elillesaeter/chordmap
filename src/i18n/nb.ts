@@ -23,7 +23,6 @@ export const nb: Messages = {
   list,
   brand: {
     title: 'Chord Map',
-    lede: 'Velg en toneart og trykk på en akkord. Se hvor den vil gå, hvordan du spiller den, og hvor den ligger på halsen.',
   },
 
   landing: {
@@ -49,7 +48,7 @@ export const nb: Messages = {
     strings: (names: string[]) => (names.length === 1 ? (names[0] === 'E' ? 'Dyp E-streng' : names[0] === 'e' ? 'Lys e-streng' : `${names[0]}-strengen`) : `${names.join('- og ')}-strengen`),
     figTitle: (strings: string, lo: number, hi: number) => `${strings}, bånd ${lo}–${hi}`,
     fret: (f: number) => `bånd ${f}`,
-    quizQ: (fret: number, string: string | null) => `Hvilken tone er på ${string ? `${string}-strengen, ` : ''}bånd ${fret === 0 ? '0 (løs streng)' : fret}?`,
+    quizQ: (fret: number, string: { no: number; name: string } | null) => `Hvilken tone er på ${string ? `streng ${string.no} (${string.name}), ` : ''}bånd ${fret === 0 ? '0 (løs streng)' : fret}?`,
     right: (n: string) => `Riktig, det er ${n}.`,
     wrong: (n: string) => `Det er ${n}.`,
     isLandmark: (f: number, n: string) => `Bånd ${f} er et landemerke: ${n}.`,
@@ -64,8 +63,6 @@ export const nb: Messages = {
     nextLesson: (n: string) => `Neste · Leksjon ${n}`,
     nextChapter: 'Neste kapittel',
     backToIntro: '← Tilbake til kapittelintroen',
-    start: 'Start',
-    closeLesson: 'Lukk leksjonen',
     contents: 'Innhold',
     menu: 'Meny',
     home: 'Hjem',
@@ -76,7 +73,6 @@ export const nb: Messages = {
 
   /* ---------- Toneart ---------- */
   key: {
-    label: 'Toneart',
     major: 'Dur',
     minor: 'Moll',
     otherModes: 'Andre modi',
@@ -90,11 +86,8 @@ export const nb: Messages = {
     signature: (n: number, accs: string, rel: string) =>
       n ? `${Math.abs(n)} ${n > 0 ? 'kryss' : Math.abs(n) > 1 ? 'b-er' : 'b'}: ${accs}. Samme fortegn som ${rel}.` : `Ingen kryss eller b-er. Samme fortegn som ${rel}.`,
     signatureNote: (acc: '♭' | '♯' | 'natural ', degree: number) => ` Signaturtonen er ${acc === 'natural ' ? 'stor ' : acc}${degree}.`,
-    sameNotesAs: 'Samme toner som',
-    relativeKey: 'Parallelltoneart',
     sameNotesText: (key: string, rel: string, k: number) => `${key} bruker tonene i ${rel}, men starter på ${k + 1}. trinn. Bare grunntonen er annerledes.`,
     relativeText: (major: boolean, relName: string) => `Samme toner og samme akkorder. Bare hjemmet flytter seg: til ${major ? '6.' : '3.'} trinn (${relName}) i stedet for 1.`,
-    switchTo: (rel: string) => `Bytt til ${rel}`,
     parallelTitle: 'Varianttoneart: samme grunntone, andre toner',
     signatureNoteTitle: 'Signaturtonen i modusen',
     startsHere: 'starter her',
@@ -172,7 +165,6 @@ export const nb: Messages = {
     jumpTo: (chord: string) => `Hopp til ${chord}`,
     play: 'Spill',
     pause: 'Pause',
-    keyInfo: 'Om tonearten',
     degrees: 'Trinn',
   },
 
@@ -189,7 +181,6 @@ export const nb: Messages = {
     label: 'Akkord',
     quality: { maj: 'dur', min: 'moll', dim: 'forminsket', dom7: 'dominantseptim' },
     borrowed: (target: string) => `Lånt spenning. Trekker hardt mot ${target}.`,
-    asSeventh: 'Som septakkord',
     mode: 'Modus',
     borrowedMode: (root: string) => `${root} miksolydisk, lånt utenfra tonearten`,
     movesTo: 'Går ofte til',
@@ -273,12 +264,6 @@ export const nb: Messages = {
       `${note} finnes ${count} ganger mellom salen og bånd ${frets}. Oktavsnarvei: gå to strenger opp og to bånd til høyre. Krysser hoppet B-strengen (fra D eller G), blir det tre bånd, fordi B-strengen er stemt en halvtone lavere enn mønsteret. Bånd 12 er alltid den løse strengen igjen.`,
     range: 'Område',
     ranges: (max: number) => [[5, 'Bånd 0–5'], [12, '0–12'], [max, `0–${max}`]] as [number, string][],
-    quizAsk: (stringNo: number, string: string, fret: number) => `Hvilken tone er dette? Streng ${stringNo} (${string}), bånd ${fret}.`,
-    quizRight: (name: string) => `Riktig, det er ${name}.`,
-    quizWrong: (name: string) => `Ikke helt. Det er ${name}.`,
-    score: 'Poeng',
-    streak: 'På rad',
-    best: 'Beste',
     quizNote: 'Si navnet på tonen på det markerte båndet. Start med bånd 0–5, og si tonen høyt når du svarer. Det er det som får den til å sitte.',
   },
 

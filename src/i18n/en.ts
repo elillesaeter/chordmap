@@ -21,7 +21,6 @@ export const en = {
   list,
   brand: {
     title: 'Chord Map',
-    lede: 'Pick a key and tap a chord. See where it wants to go, how to play it, and how it lives on the neck.',
   },
 
   landing: {
@@ -47,7 +46,8 @@ export const en = {
     strings: (names: string[]) => (names.length === 1 ? (names[0] === 'E' ? 'Low E string' : names[0] === 'e' ? 'High e string' : `${names[0]} string`) : `${names.join(' and ')} strings`),
     figTitle: (strings: string, lo: number, hi: number) => `${strings}, frets ${lo}–${hi}`,
     fret: (f: number) => `fret ${f}`,
-    quizQ: (fret: number, string: string | null) => `Which note is on ${string ? `the ${string} string, ` : ''}fret ${fret === 0 ? '0 (open)' : fret}?`,
+    /** With several strings in play the string is named by number too (a 7-string has two B strings) */
+    quizQ: (fret: number, string: { no: number; name: string } | null) => `Which note is on ${string ? `string ${string.no} (${string.name}), ` : ''}fret ${fret === 0 ? '0 (open)' : fret}?`,
     right: (n: string) => `Right, it is ${n}.`,
     wrong: (n: string) => `It is ${n}.`,
     isLandmark: (f: number, n: string) => `Fret ${f} is a landmark: ${n}.`,
@@ -62,8 +62,6 @@ export const en = {
     nextLesson: (n: string) => `Next · Lesson ${n}`,
     nextChapter: 'Next chapter',
     backToIntro: '← Back to the chapter intro',
-    start: 'Start',
-    closeLesson: 'Close lesson',
     contents: 'Contents',
     menu: 'Menu',
     home: 'Home',
@@ -74,7 +72,6 @@ export const en = {
 
   /* ---------- Key ---------- */
   key: {
-    label: 'Key',
     major: 'Major',
     minor: 'Minor',
     otherModes: 'Other modes',
@@ -88,11 +85,8 @@ export const en = {
     signature: (n: number, accs: string, rel: string) =>
       n ? `${Math.abs(n)} ${n > 0 ? 'sharp' : 'flat'}${Math.abs(n) > 1 ? 's' : ''}: ${accs}. Same signature as ${rel}.` : `No sharps or flats. Same signature as ${rel}.`,
     signatureNote: (acc: '♭' | '♯' | 'natural ', degree: number) => ` The ${acc}${degree} is its signature note.`,
-    sameNotesAs: 'Same notes as',
-    relativeKey: 'Relative key',
     sameNotesText: (key: string, rel: string, k: number) => `${key} uses the notes of ${rel}, starting on its ${ORD[k]} degree. Only the home note is different.`,
     relativeText: (major: boolean, relName: string) => `Same notes and same chords. Only home moves: to the ${major ? '6th' : '3rd'} degree (${relName}) instead of the 1st.`,
-    switchTo: (rel: string) => `Switch to ${rel}`,
     parallelTitle: 'Parallel key: same root, different notes',
     signatureNoteTitle: 'Signature note of the mode',
     startsHere: 'starts here',
@@ -172,7 +166,6 @@ export const en = {
     jumpTo: (chord: string) => `Jump to ${chord}`,
     play: 'Play',
     pause: 'Pause',
-    keyInfo: 'About this key',
     degrees: 'Degrees',
   },
 
@@ -189,7 +182,6 @@ export const en = {
     label: 'Chord',
     quality: { maj: 'major', min: 'minor', dim: 'diminished', dom7: 'dominant 7th' } as Record<MapQuality, string>,
     borrowed: (target: string) => `Borrowed tension. Pulls hard toward ${target}.`,
-    asSeventh: 'As a 7th',
     mode: 'Mode',
     borrowedMode: (root: string) => `${root} Mixolydian, borrowed from outside the key`,
     movesTo: 'Often moves to',
@@ -277,12 +269,6 @@ export const en = {
       `${note} shows up ${count} times between the nut and fret ${frets}. Octave shortcut: go two strings up and two frets right. If that jump crosses the B string (starting on D or G), it is three frets, because the B string is tuned a half step lower than the pattern. Fret 12 is always the open string again.`,
     range: 'Range',
     ranges: (max: number) => [[5, 'Frets 0–5'], [12, '0–12'], [max, `0–${max}`]] as [number, string][],
-    quizAsk: (stringNo: number, string: string, fret: number) => `Which note is this? String ${stringNo} (${string}), fret ${fret}.`,
-    quizRight: (name: string) => `Yes, that's ${name}.`,
-    quizWrong: (name: string) => `Not quite. It's ${name}.`,
-    score: 'Score',
-    streak: 'Streak',
-    best: 'Best',
     quizNote: 'Name the note on the highlighted fret. Start with frets 0–5, and say the note out loud as you answer. That is what makes it stick.',
   },
 

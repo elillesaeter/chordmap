@@ -55,7 +55,7 @@ export function NoteQuiz({ tuning, strings, frets, notes, onBest }: Props) {
   return (
     <section className="widget quizbox" aria-label="Quiz">
       <div className="quizhead">
-        <span className="qmsg">{L.quizQ(target.f, strings.length > 1 ? tuning.names[target.s] : null)}</span>
+        <span className="qmsg">{L.quizQ(target.f, strings.length > 1 ? { no: tuning.midi.length - target.s, name: tuning.names[target.s] } : null)}</span>
         <span className="mono muted small">{L.scoreBest(`${score.right}/${score.total}`, score.best)}</span>
       </div>
       {[false, true].map(compact => <div key={String(compact)} className={'neckwrap ' + (compact ? 'only-phone' : 'only-desk')}>
