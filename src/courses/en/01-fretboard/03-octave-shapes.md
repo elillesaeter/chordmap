@@ -38,4 +38,4 @@ Name the notes on the D and G strings. Find each one from the E or A string with
 2. **Across the B string.** Play a note on the D string and its octave on the B string (three frets up). Then the G string to the high e.
 3. **Every C.** Find all the C notes from the nut to fret 12, using the shapes. Then all the G notes. Then all the A notes.
 
-With the E and A strings and these shapes, you can find any natural note anywhere on the neck. The next course puts that to work with scale degrees and the first pentatonic box.
+With the E and A strings and these shapes, you can find any natural note anywhere on the neck. The next chapter is about the distance between notes: intervals.

@@ -12,12 +12,20 @@
  *   quiz       name the highlighted note (strings, frets, notes)
  *   rule       the natural notes from a letter to its octave with the frets between them: { "from": "E" }
  *   landmarks  the landmark notes of one string as tiles: { "string": "E" }
+ *   intervals  a root on one string and fret, with the intervals above it everywhere they can be
+ *              played on the chosen strings; click one to hear root then note:
+ *              { "string": "E", "fret": 5, "intervals": ["3", "5", "8"], "strings": ["E", "A", "D"] }
+ *   interval-quiz  name the interval: a root and a note on the neck (strings, frets, intervals),
+ *              or with "ear": true only the sound
  */
+import { INTERVALS } from '../theory/intervals'
 import { NATURALS, namePc, type PC } from '../theory/notes'
 import type { Tuning } from '../theory/tunings'
 
-export const BLOCK_TYPES = ['fretboard', 'quiz', 'rule', 'landmarks'] as const
+export const BLOCK_TYPES = ['fretboard', 'quiz', 'rule', 'landmarks', 'intervals', 'interval-quiz'] as const
 export type BlockType = (typeof BLOCK_TYPES)[number]
+/** Blocks that count towards a lesson's Test step */
+export const QUIZ_TYPES: BlockType[] = ['quiz', 'interval-quiz']
 
 export interface BlockSpec {
   /** Which strings, by six-string name; default all six */
@@ -34,8 +42,14 @@ export interface BlockSpec {
   landmarks?: boolean
   /** rule: the letter to start from */
   from?: string
-  /** landmarks: the string */
+  /** landmarks, intervals: the string (of the root) */
   string?: string
+  /** intervals: the fret of the root */
+  fret?: number
+  /** intervals, interval-quiz: which intervals, by short name (b3, 3, 5, 8 …) */
+  intervals?: string[]
+  /** interval-quiz: sound only, nothing shown */
+  ear?: boolean
 }
 
 const SIX = ['E', 'A', 'D', 'G', 'B', 'e']
@@ -45,7 +59,7 @@ const NOTE = /^[A-G](#|b)?$/
 export function parseBlock(type: string, body: string): BlockSpec {
   if (!BLOCK_TYPES.includes(type as BlockType)) throw new Error(`unknown block type "${type}"`)
   const spec = JSON.parse(body) as BlockSpec
-  const known = ['strings', 'frets', 'notes', 'highlight', 'labels', 'landmarks', 'from', 'string']
+  const known = ['strings', 'frets', 'notes', 'highlight', 'labels', 'landmarks', 'from', 'string', 'fret', 'intervals', 'ear']
   for (const k of Object.keys(spec)) if (!known.includes(k)) throw new Error(`unknown field "${k}"`)
   for (const s of spec.strings ?? []) if (!SIX.includes(s)) throw new Error(`unknown string "${s}"`)
   if (spec.frets && !(spec.frets.length === 2 && spec.frets[0] >= 0 && spec.frets[0] <= spec.frets[1] && spec.frets[1] <= 17)) throw new Error('frets must be [lo, hi] within 0–17')
@@ -57,6 +71,10 @@ export function parseBlock(type: string, body: string): BlockSpec {
   if (spec.from != null && !/^[A-G]$/.test(spec.from)) throw new Error(`bad from "${spec.from}"`)
   if (spec.string != null && !SIX.includes(spec.string)) throw new Error(`unknown string "${spec.string}"`)
   if (type === 'landmarks' && !spec.string) throw new Error('landmarks needs a string')
+  for (const i of spec.intervals ?? []) if (!(INTERVALS as readonly string[]).includes(i)) throw new Error(`bad interval "${i}"`)
+  if (type === 'intervals' && !(spec.string && spec.fret != null && spec.intervals?.length)) throw new Error('intervals needs string, fret and intervals')
+  if (type === 'interval-quiz' && (spec.intervals?.length ?? 0) < 2) throw new Error('interval-quiz needs at least two intervals')
+  if (spec.fret != null && !(Number.isInteger(spec.fret) && spec.fret >= 0 && spec.fret <= 17)) throw new Error('fret must be within 0–17')
   return spec
 }
 

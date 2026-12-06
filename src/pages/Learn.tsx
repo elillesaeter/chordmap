@@ -21,7 +21,7 @@ export function Learn({ path }: { path: string }) {
 
   const i = pageAt(path), page = PAGES[i]
   const titleAt = (p: Page) => titleOf(source(lang, p.course, p.lesson?.file))
-  const status = (l: LessonRef, c: CourseRef) => { const s = summary(source(lang, c, l.file)); return lessonStatus(s.hasQuiz, s.exercises, progress[l.path]) }
+  const status = (l: LessonRef, c: CourseRef) => { const s = summary(source(lang, c, l.file)); return lessonStatus(s.quizzes, s.exercises, progress[l.path]) }
   const prev = PAGES[i - 1], next = PAGES[i + 1]
   const ci = page ? COURSES.indexOf(page.course) : -1, li = page?.lesson ? page.course.lessons.indexOf(page.lesson) : -1
   const num = (p: Page) => { const c = COURSES.indexOf(p.course) + 1; return p.lesson ? `${c}.${p.course.lessons.indexOf(p.lesson) + 1}` : `${c}` }

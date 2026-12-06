@@ -430,6 +430,10 @@ svg.neck{display:block;width:100%;min-width:760px;height:auto}
 .prose .html>*{margin:0 0 20px}
 .prose .html>*:last-child{margin-bottom:0}
 .prose p,.prose ul,.prose ol{max-width:64ch}
+.prose table{border-collapse:collapse;font-size:15px;max-width:100%}
+.prose th,.prose td{text-align:left;padding:8px 18px 8px 0;border-bottom:1px solid #232A33}
+.prose th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.prose td:first-child{font-family:var(--mono);color:var(--fg)}
 .prose code{font-family:var(--mono);font-size:.9em;background:var(--surface2);padding:1px 5px;border-radius:5px}
 .prose a{color:var(--fg)}
 .sec{display:flex;align-items:center;gap:12px;margin:36px 0 0;font-size:23px}
@@ -510,6 +514,7 @@ svg.neck{display:block;width:100%;min-width:760px;height:auto}
   .tiles{flex-wrap:nowrap;gap:8px}
   .tile{min-width:0;flex-direction:column;padding:10px 0;gap:6px}
   .tile .tn{width:34px;height:34px;font-size:17px}
+  .quizhead .qmsg{flex-basis:100%}
   .answers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
   .answers.many{grid-template-columns:repeat(4,minmax(0,1fr))}
   .ans{width:auto;height:48px;font-size:18px}

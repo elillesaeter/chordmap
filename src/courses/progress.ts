@@ -1,10 +1,11 @@
 /**
- * Lesson progress, kept on this device: the best quiz streak and which "Play" exercises are ticked.
- * A lesson's Test step is done at a streak of 10; Play is done when every exercise is ticked.
+ * Lesson progress, kept on this device: the best streak of each quiz (by its order in the lesson)
+ * and which "Play" exercises are ticked. A lesson's Test step is done when every quiz has reached
+ * a streak of 10; Play is done when every exercise is ticked.
  */
 import { useCallback, useEffect, useState } from 'react'
 
-export interface LessonProgress { best?: number; done?: number[] }
+export interface LessonProgress { quiz?: number[]; done?: number[] }
 type All = Record<string, LessonProgress>
 const KEY = 'chordmap.progress'
 export const STREAK_GOAL = 10
@@ -22,8 +23,8 @@ export function useProgress(): [All, (path: string, patch: LessonProgress) => vo
 }
 
 /** Which steps of a lesson are done, given what it contains */
-export function lessonStatus(hasQuiz: boolean, exercises: number, p: LessonProgress = {}) {
-  const test = !hasQuiz || (p.best ?? 0) >= STREAK_GOAL
+export function lessonStatus(quizzes: number, exercises: number, p: LessonProgress = {}) {
+  const test = [...Array(quizzes)].every((_, i) => (p.quiz?.[i] ?? 0) >= STREAK_GOAL)
   const play = (p.done?.length ?? 0) >= exercises
-  return { test, play, done: (hasQuiz || exercises > 0) && test && play }
+  return { test, play, done: (quizzes > 0 || exercises > 0) && test && play }
 }

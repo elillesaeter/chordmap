@@ -9,6 +9,9 @@ import type { TuningId } from '../theory/tunings'
 import type { CagedLetter } from '../theory/voicings'
 
 const list = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1])
+/** "a minor 3rd", "an octave" */
+const an = (w: string) => (/^[aeio]/.test(w) ? 'an ' : 'a ') + w
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1)
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th']
 
 const modeTitle: Record<ModeId, string> = { maj: 'major', min: 'minor', dor: 'Dorian', phr: 'Phrygian', lyd: 'Lydian', mix: 'Mixolydian', loc: 'Locrian' }
@@ -48,14 +51,24 @@ export const en = {
     fret: (f: number) => `fret ${f}`,
     /** With several strings in play the string is named by number too (a 7-string has two B strings) */
     quizQ: (fret: number, string: { no: number; name: string } | null) => `Which note is on ${string ? `string ${string.no} (${string.name}), ` : ''}fret ${fret === 0 ? '0 (open)' : fret}?`,
-    right: (n: string) => `Right, it is ${n}.`,
-    wrong: (n: string) => `It is ${n}.`,
+    correct: 'Right.',
+    notQuite: 'Not quite.',
+    itIs: (n: string) => `It is ${n}.`,
+    intervalNames: ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th', 'octave'],
+    ivQSee: 'Which interval is it, from R up to the marked note?',
+    ivQEar: 'Which interval do you hear?',
+    playIt: 'Play',
+    ivIs: (name: string, semis: number) => `It is ${an(name)}: ${semis} half ${semis === 1 ? 'step' : 'steps'}, ${semis === 1 ? 'one fret' : `${semis} frets`} on one string.`,
+    ivPicked: (name: string, semis: number) => `${cap(an(name))} would be ${semis} half ${semis === 1 ? 'step' : 'steps'}.`,
+    ivHintSee: 'Hint: think of the shape, or count frets on one string.',
+    ivHintEar: 'Hint: sing the two notes, or think of a song that starts with them.',
+    clickToHear: 'Click a note to hear it after the root.',
     isLandmark: (f: number, n: string) => `Fret ${f} is a landmark: ${n}.`,
     near: (steps: number, at: number, n: string) => {
       const a = Math.abs(steps), w = ['', 'One', 'Two', 'Three', 'Four'][a] + (a > 1 ? ' frets ' : ' fret ') + (steps > 0 ? 'above ' : 'below ')
       return at === 0 ? `${w}the open ${n}.` : `${w}${n} at fret ${at}.`
     },
-    nextNote: 'Next note',
+    nextQuestion: 'Next',
     hint: 'Hint: find the nearest dot first.',
     streak: 'Streak',
     scoreBest: (score: string, best: number) => `Score ${score} · Best ${best}`,

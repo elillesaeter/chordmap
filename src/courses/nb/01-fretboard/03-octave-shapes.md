@@ -38,4 +38,4 @@ Navngi tonene på D- og G-strengen. Finn hver av dem fra E- eller A-strengen med
 2. **Over B-strengen.** Spill en tone på D-strengen og oktaven på B-strengen (tre bånd opp). Så fra G-strengen til den lyse e-strengen.
 3. **Alle C-ene.** Finn alle C-ene fra salen til 12. bånd ved hjelp av formene. Så alle G-ene. Så alle A-ene.
 
-Med E- og A-strengen og disse formene kan du finne hvilken som helst stamtone hvor som helst på halsen. Neste kurs tar det i bruk med skalatrinn og den første pentatoniske boksen.
+Med E- og A-strengen og disse formene kan du finne hvilken som helst stamtone hvor som helst på halsen. Neste kapittel handler om avstanden mellom tonene: intervaller.

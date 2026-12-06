@@ -57,8 +57,8 @@ function buf(c: AudioContext, m: number) {
   return (bufs[m] = b)
 }
 
-/** Play MIDI notes as a quick strum, damping whatever is still ringing */
-export function playMidis(notes: number[], g = 1) {
+/** Play MIDI notes as a quick strum, damping whatever is still ringing. A larger spread (seconds) plays them one after another */
+export function playMidis(notes: number[], g = 1, spread = 0.028) {
   try {
     const c = audio(), t = c.currentTime + 0.01
     live.forEach(v => { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 0.025); v.s.stop(t + 0.25) } catch { /* already stopped */ } })
@@ -66,7 +66,7 @@ export function playMidis(notes: number[], g = 1) {
     notes.forEach((m, i) => {
       const s = c.createBufferSource(); s.buffer = buf(c, m)
       const gn = c.createGain(); gn.gain.value = 0.17 * g
-      s.connect(gn).connect(amp); s.start(t + i * 0.028)
+      s.connect(gn).connect(amp); s.start(t + i * spread)
       const v = { s, g: gn }; live.push(v)
       s.onended = () => { live = live.filter(x => x !== v) }
     })

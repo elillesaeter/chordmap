@@ -2,7 +2,7 @@
  * A lesson page from Markdown. The structure comes from the Markdown itself:
  * - the "# " title and the paragraph under it become the lesson header
  * - every "## " heading is a numbered section (See, Test, Play), shown as steps in the lesson bar
- * - fenced blocks named fretboard, quiz, rule or landmarks become interactive (see blocks.ts)
+ * - fenced blocks (fretboard, quiz, rule, landmarks, intervals, interval-quiz) become interactive (see blocks.ts)
  * - a numbered list whose items start with bold text becomes ticked-off exercises
  */
 import { marked, type Token, type Tokens } from 'marked'
@@ -10,12 +10,14 @@ import { useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { playMidis } from '../audio/guitar'
 import { Fretboard, type FretNote } from '../components/Fretboard'
+import { IntervalQuiz } from '../exercises/IntervalQuiz'
 import { NoteQuiz } from '../exercises/NoteQuiz'
 import { useT } from '../i18n'
+import { placesOf, semisOf } from '../theory/intervals'
 import { landmarkFrets, naturalSteps } from '../theory/landmarks'
 import { namePc, plainName } from '../theory/notes'
 import type { Tuning } from '../theory/tunings'
-import { BLOCK_TYPES, fretsOf, notesOf, openPcOf, parseBlock, stringsOf, type BlockSpec, type BlockType } from './blocks'
+import { BLOCK_TYPES, QUIZ_TYPES, fretsOf, notesOf, openPcOf, parseBlock, stringsOf, type BlockSpec, type BlockType } from './blocks'
 import type { LessonProgress } from './progress'
 
 export type Part =
@@ -50,17 +52,17 @@ export function parts(md: string): Part[] {
   return out
 }
 
-/** What a lesson contains, for its progress: whether it has a quiz, how many exercises, and its sections */
+/** What a lesson contains, for its progress: how many quizzes and exercises, and its sections */
 export function summary(md: string) {
   const ps = parts(md), sections: { text: string; n: number; id: string; has: 'quiz' | 'exercises' | null }[] = []
-  let hasQuiz = false, exercises = 0
+  let quizzes = 0, exercises = 0
   for (const p of ps) {
     if (p.kind === 'section') sections.push({ text: p.text, n: p.n, id: p.id, has: null })
     const cur = sections[sections.length - 1]
-    if (p.kind === 'block' && p.type === 'quiz') { hasQuiz = true; if (cur) cur.has = 'quiz' }
+    if (p.kind === 'block' && QUIZ_TYPES.includes(p.type)) { quizzes++; if (cur) cur.has = 'quiz' }
     if (p.kind === 'exercises') { exercises += p.items.length; if (cur && !cur.has) cur.has = 'exercises' }
   }
-  return { hasQuiz, exercises, sections }
+  return { quizzes, exercises, sections }
 }
 
 function FretboardBlock({ tuning, spec }: { tuning: Tuning; spec: BlockSpec }) {
@@ -122,6 +124,26 @@ function LandmarksBlock({ spec }: { spec: BlockSpec }) {
   )
 }
 
+/** A root (R) and the intervals above it, everywhere they can be played on the chosen strings */
+function IntervalsBlock({ tuning, spec }: { tuning: Tuning; spec: BlockSpec }) {
+  const t = useT(), [lo, hi] = fretsOf(spec), strings = stringsOf(tuning, spec)
+  const rs = stringsOf(tuning, { strings: [spec.string!] })[0], rf = spec.fret!, root = tuning.midi[rs] + rf
+  const notes: FretNote[] = [
+    ...spec.intervals!.flatMap(iv => placesOf(tuning, root + semisOf(iv), strings, lo, hi)
+      .map(p => ({ string: p.s, fret: p.f, role: 'chordSoft' as const, quality: 'maj' as const, labels: { name: '', degree: '', interval: iv } }))),
+    { string: rs, fret: rf, role: 'focus', labels: { name: '', degree: '', interval: 'R' } },
+  ]
+  return (
+    <figure className="widget">
+      {[false, true].map(compact => <div key={String(compact)} className={'neckwrap ' + (compact ? 'only-phone' : 'only-desk')}>
+        <Fretboard tuning={tuning} lastFret={Math.max(hi, 5)} notes={notes} activeStrings={spec.strings ? strings : undefined} compact={compact} labelMode="interval"
+          onNoteClick={(s, f) => { const m = tuning.midi[s] + f; playMidis(m === root ? [root] : [root, m], 1, 0.6) }} />
+      </div>)}
+      <figcaption className="muted small">{t.learn.clickToHear}</figcaption>
+    </figure>
+  )
+}
+
 interface DocProps {
   md: string
   tuning: Tuning
@@ -140,7 +162,11 @@ export function Doc({ md, tuning, kicker, progress = {}, onProgress }: DocProps)
     if (href?.startsWith('/') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); navigate(href) }
   }
   const done = progress.done ?? []
-  let ex = 0 // exercise numbering across lists
+  let ex = 0, qz = 0 // exercises and quizzes are numbered in order through the lesson
+  const onBest = (k: number) => (best: number) => {
+    const quiz = [...(progress.quiz ?? [])]
+    if (best > (quiz[k] ?? 0)) { quiz[k] = best; onProgress?.({ quiz: [...quiz].map(x => x ?? 0) }) }
+  }
   return (
     <article className="prose lesson" onClick={click}>
       {ps.map((p, i) => {
@@ -162,8 +188,10 @@ export function Doc({ md, tuning, kicker, progress = {}, onProgress }: DocProps)
             </div>
           )
           case 'block':
-            if (p.type === 'quiz') return <NoteQuiz key={i} tuning={tuning} strings={stringsOf(tuning, p.spec)} frets={fretsOf(p.spec)} notes={notesOf(p.spec)}
-              onBest={best => { if (best > (progress.best ?? 0)) onProgress?.({ best }) }} />
+            if (p.type === 'quiz') return <NoteQuiz key={i} tuning={tuning} strings={stringsOf(tuning, p.spec)} frets={fretsOf(p.spec)} notes={notesOf(p.spec)} onBest={onBest(qz++)} />
+            if (p.type === 'interval-quiz') return <IntervalQuiz key={i} tuning={tuning} strings={stringsOf(tuning, p.spec)} frets={fretsOf(p.spec)}
+              intervals={p.spec.intervals!.map(semisOf)} ear={p.spec.ear} onBest={onBest(qz++)} />
+            if (p.type === 'intervals') return <IntervalsBlock key={i} tuning={tuning} spec={p.spec} />
             if (p.type === 'rule') return <RuleBlock key={i} spec={p.spec} />
             if (p.type === 'landmarks') return <LandmarksBlock key={i} spec={p.spec} />
             return <FretboardBlock key={i} tuning={tuning} spec={p.spec} />

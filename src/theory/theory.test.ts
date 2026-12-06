@@ -126,3 +126,32 @@ describe('landmarks', async () => {
     expect(naturalSteps('E').map(x => x.letter + x.gap).join(' ')).toBe('E1 F2 G2 A2 B1 C2 D2 E0')
   })
 })
+
+describe('intervals', async () => {
+  const { INTERVALS, semisOf, placesOf } = await import('./intervals')
+  const std = getTuning('e6'), all = [0, 1, 2, 3, 4, 5]
+  it('are named by half steps', () => {
+    expect(INTERVALS.length).toBe(13)
+    expect(['b3', '3', '5', '8'].map(semisOf)).toEqual([3, 4, 7, 12])
+    expect(semisOf('9')).toBe(-1)
+  })
+  it('have the shapes the lessons teach, in standard tuning', () => {
+    const at = (s: number, f: number, iv: string) => placesOf(std, std.midi[s] + f + semisOf(iv), all, 0, 17)
+    // A on the low E string, fret 5: the 5th is two frets up on the next string
+    expect(at(0, 5, '5')).toContainEqual({ s: 1, f: 7 })
+    // major 3rd: one string up, one fret back
+    expect(at(0, 5, '3')).toContainEqual({ s: 1, f: 4 })
+    // octave: two strings up, two frets up
+    expect(at(0, 5, '8')).toContainEqual({ s: 2, f: 7 })
+    // crossing the B string moves the shape up a fret: G string fret 5 (C), its 5th is on the B string fret 8
+    expect(at(3, 5, '5')).toContainEqual({ s: 4, f: 8 })
+    // and the octave from the G string is three frets up on the high e
+    expect(at(3, 5, '8')).toContainEqual({ s: 5, f: 8 })
+  })
+  it('every place found is the exact pitch, on every tuning', () => {
+    for (const t of TUNING_LIST) {
+      const strings = t.midi.map((_, i) => i)
+      for (let m = 30; m < 80; m++) for (const p of placesOf(t, m, strings, 0, FRETS)) expect(t.midi[p.s] + p.f).toBe(m)
+    }
+  })
+})

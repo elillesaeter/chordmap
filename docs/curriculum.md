@@ -22,7 +22,7 @@ Through all of it, the learner should understand *why* things work, not just lea
 ## Part I: Foundation
 
 1. **The fretboard.** Natural notes on the E and A strings, octave shapes. *Drafted.*
-2. **Intervals.** The shape of each interval on one string and across strings. How to find the 3rd, 5th and octave of any note. Ear test: hear the interval.
+2. **Intervals.** The shape of each interval on one string and across strings. How to find the 3rd, 5th and octave of any note. Ear test: hear the interval. *Drafted.*
 3. **Time and the pick.** Subdivisions (quarter notes, eighths, triplets, sixteenths), the metronome on 2 and 4, alternate picking, and keeping both hands in sync. This chapter introduces the tempo ladder.
 4. **The major scale.** The pattern of whole and half steps, the scale degrees, playing it along one string and then in position. Everything later is measured against this scale.
 
@@ -67,7 +67,7 @@ Through all of it, the learner should understand *why* things work, not just lea
 
 ## App features the plan needs, in order
 
-1. Ear tests (play a sound, answer with buttons). *Audio is already built.*
+1. Ear tests (play a sound, answer with buttons). *Intervals done (`interval-quiz` with `"ear": true`); chord quality and degrees still to come.*
 2. A backing loop in Jam: a drum pattern plus the progression on repeat.
 3. The tempo ladder: a metronome exercise that records the best clean BPM.
 4. A daily drill with spaced repetition.
